@@ -1,60 +1,43 @@
-const CACHE_NAME = 'b2-trainer-v1';
-const ASSETS_TO_CACHE = [
-  './',
-  './index.html',
-  './manifest.json',
-  './topics.json',
-  './template.json',
-  './diskussionen.json',
-  './Grammatik.json'
+// Works offline: every file of the app is stored on install, then refreshed from the network on each visit.
+// Same-origin files are network-first, so an update is live at once and no version number has to be raised.
+const CACHE = 'b2-trainer-v2';
+const ASSETS = [
+  './', './index.html', './tailwind.css', './manifest.json', './icon-192.png', './icon-512.png',
+  './template.json', './diskussionen.json', './Grammatik.json', './alte-inhalte.json',
+  './sprechen/', './sprechen/index.html', './sprechen/app.css',
+  './sprechen/js/app.js', './sprechen/js/dom.js', './sprechen/js/store.js', './sprechen/js/speech.js',
+  './sprechen/js/partner.js', './sprechen/js/analyse.js', './sprechen/js/teil2.js',
+  './sprechen/data/teil1.json', './sprechen/data/teil3.json', './sprechen/data/redemittel.json',
 ];
+// Fonts and the Firebase library never change under the same address. Translations and account data are never cached.
+const FIXED = /^https:\/\/(fonts\.(googleapis|gstatic)\.com|www\.gstatic\.com\/firebasejs)\//;
+const WAIT = 3000;
 
-// 1. Install & Cache core assets
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
-  );
-  self.skipWaiting();
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-// 2. Clean old caches on activation
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        })
-      );
-    })
-  );
-  self.clients.claim();
-});
+async function save(request, response) {
+  if (response.ok || response.type === 'opaque') await (await caches.open(CACHE)).put(request, response.clone()).catch(() => {});
+  return response;
+}
+async function networkFirst(request, stored) {
+  const fresh = fetch(request).then((r) => save(request, r));
+  if (!stored) return fresh;
+  // A slow connection must not hold the page back: after WAIT ms the stored copy is used.
+  const late = new Promise((done) => setTimeout(done, WAIT, stored));
+  return Promise.race([fresh.catch(() => stored), late]);
+}
 
-// 3. Stale-While-Revalidate network strategy (Instant offline load + background update)
-self.addEventListener('fetch', (event) => {
-  // Ignore non-GET or chrome-extension requests
-  if (event.request.method !== 'GET' || !event.request.url.startsWith('http')) return;
-
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      const fetchPromise = fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(event.request, responseClone);
-            });
-          }
-          return networkResponse;
-        })
-        .catch(() => cachedResponse);
-
-      return cachedResponse || fetchPromise;
-    })
-  );
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET') return;
+  if (FIXED.test(url.href)) {
+    e.respondWith(caches.match(e.request).then((hit) => hit ?? fetch(e.request).then((r) => save(e.request, r))));
+  } else if (url.origin === location.origin && !url.pathname.includes('/api/')) {
+    e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => networkFirst(e.request, hit)));
+  }
 });
