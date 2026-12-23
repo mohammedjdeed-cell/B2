@@ -5,7 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.mp3': 'audio/mpeg' };
 const API = ['partner', 'feedback', 'status'];
 
 export function createServer() {
@@ -27,6 +27,7 @@ export function createServer() {
       if (!file.startsWith(ROOT) || /\/\.|node_modules/.test(file.slice(ROOT.length - 1))) throw new Error('blocked');
       const body = await readFile(file);
       res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
+      if (path.startsWith('/stimme/')) res.setHeader('Document-Isolation-Policy', 'isolate-and-require-corp'); // as in vercel.json
       res.end(body);
     } catch { res.status(404).end('Not found'); }
   });

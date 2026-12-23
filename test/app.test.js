@@ -61,9 +61,22 @@ test('offline cache lists only files that exist, and every module and data file'
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const assets = [...sw.match(/ASSETS = \[([\s\S]*?)\]/)[1].matchAll(/'(.+?)'/g)].map((m) => m[1]);
   for (const a of assets) await access(new URL(`../${a}`, import.meta.url));
-  for (const dir of ['sprechen/js/', 'ui/']) {
-    for (const f of await readdir(new URL(`../${dir}`, import.meta.url))) assert.ok(assets.includes(`./${dir}${f}`), f);
+  for (const dir of ['sprechen/js/', 'ui/', 'stimme/']) {
+    // The voice samples and the voice runtime are fetched when a natural voice is picked, not on install.
+    const files = (await readdir(new URL(`../${dir}`, import.meta.url))).filter((f) => f !== 'proben' && !f.endsWith('.wasm'));
+    for (const f of files) assert.ok(assets.includes(`./${dir}${f}`), f);
   }
+});
+
+test('an app update keeps the downloaded voices', async () => {
+  const [sw, worker, neural] = await Promise.all(['sw.js', 'stimme/tts-worker.js', 'stimme/neural.js'].map((f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8')));
+  const name = worker.match(/const CACHE = "(.+?)"/)[1];
+  assert.ok(neural.includes(`caches.delete('${name}')`));
+  const on = {}, deleted = [];
+  const caches = { keys: async () => ['b2-trainer-v0', name], delete: async (k) => deleted.push(k) };
+  new Function('self', 'caches', 'location', sw)({ addEventListener: (type, fn) => { on[type] = fn; }, clients: { claim() {} } }, caches, {});
+  await new Promise((done) => on.activate({ waitUntil: (p) => p.then(done) }));
+  assert.deepEqual(deleted, ['b2-trainer-v0']);
 });
 
 test('analysis counts only what the learner said', () => {

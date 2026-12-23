@@ -2,24 +2,6 @@ const Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecog
 export const canRecognise = Boolean(Recognition);
 export const canRecord = Boolean(globalThis.MediaRecorder && navigator.mediaDevices?.getUserMedia);
 
-// --- Text to speech ---
-const synth = globalThis.speechSynthesis;
-export const voices = () => (synth?.getVoices() ?? []).filter((v) => v.lang.toLowerCase().startsWith('de'));
-export function speak(text, { voice, rate }) {
-  if (!synth) return Promise.resolve();
-  synth.cancel();
-  return new Promise((done) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE';
-    u.rate = rate;
-    const v = voices().find((x) => x.name === voice);
-    if (v) u.voice = v;
-    u.onend = u.onerror = done;
-    synth.speak(u);
-  });
-}
-export const stopSpeaking = () => synth?.cancel();
-
 // --- Speech recognition ---
 // Android Chrome repeats results in continuous mode, so each utterance is its own
 // recognition run and is restarted until stop() is called.

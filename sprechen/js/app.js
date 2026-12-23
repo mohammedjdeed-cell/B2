@@ -1,5 +1,6 @@
 import { h, icon, bild, mmss } from './dom.js';
 import * as store from './store.js';
+import * as stimme from '../../stimme/stimme.js';
 import * as speech from './speech.js';
 import { script, askAI, aiAvailable } from './partner.js';
 import { analyse } from './analyse.js';
@@ -240,11 +241,11 @@ function speakSolo(teil) {
     bubble('partner', text);
     done = Boolean(lines && step >= lines.length);
     busy(false, done ? 'Das Gespräch ist zu Ende.' : 'Du bist dran.');
-    if (store.get('vorlesen')) await speech.speak(text, { voice: store.get('stimme'), rate: store.get('tempo') });
+    if (store.get('vorlesen')) await stimme.say(text, { voice: store.get('stimme'), rate: store.get('tempo') });
   }
 
   async function toggle() {
-    speech.stopSpeaking();
+    stimme.stop();
     if (mic) {
       const m = mic; mic = null;
       talk.disabled = true;
@@ -272,7 +273,7 @@ function speakSolo(teil) {
   function submit(raw, spokenOnly) {
     const text = raw.trim();
     if (!text && !spokenOnly) { status.textContent = 'Sag oder tippe zuerst etwas.'; return; }
-    speech.stopSpeaking();
+    stimme.stop();
     g.verlauf.push({ wer: 'ich', text });
     bubble('ich', text || '(laut gesprochen)');
     live.value = '';
@@ -280,14 +281,14 @@ function speakSolo(teil) {
   }
   async function end() {
     closed = true;
-    speech.stopSpeaking();
+    stimme.stop();
     if (!mic) return;
     const m = mic; mic = null;
     const text = await m.stop();
     g.sekunden += (Date.now() - since) / 1000;
     if (text) g.verlauf.push({ wer: 'ich', text });
   }
-  cleanup.push(() => { closed = true; speech.stopSpeaking(); mic?.stop(); });
+  cleanup.push(() => { closed = true; stimme.stop(); mic?.stop(); });
 
   show(head, aid, log, h('div.composer', status, live, h('div.flex', speech.canRecognise && talk, send, aloud)), !S.exam && phraseBox(teil));
   partnerTurn();
@@ -424,7 +425,7 @@ function phrases() {
   show(title('Redemittel', '#/'), h('p', 'Lern lieber wenige Sätze sicher als viele halb. Tipp auf einen Satz, um ihn zu hören.'),
     data.redemittel.map((g) => h('section.group', h('h2.label', g.titel, h('span', `Teil ${g.teile.join(', ')}`)), h('ul.rows', g.saetze.map((s) => {
       const li = phrase(s, lang);
-      return h('li', h('button.say', { type: 'button', onclick: () => speech.speak(s[0].replace(/…/g, ' '), { voice: store.get('stimme'), rate: store.get('tempo') }) }, [...li.childNodes]));
+      return h('li', h('button.say', { type: 'button', onclick: () => stimme.say(s[0].replace(/…/g, ' '), { voice: store.get('stimme'), rate: store.get('tempo') }) }, [...li.childNodes]));
     })))));
 }
 
@@ -436,7 +437,7 @@ function settings() {
     field('Übersetzung der Redemittel', select('hilfe', [['en', 'English'], ['ar', 'العربية'], ['aus', 'Keine, nur Deutsch']])),
     field('Darstellung', h('select.input', { onchange: (e) => { try { localStorage.setItem(THEME_KEY, e.target.value); } catch { /* storage unavailable */ } UI.applyDisplay(); } },
       [['system', 'Wie das Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => h('option', { value: v, selected: UI.read(THEME_KEY, 'system') === v }, l)))),
-    field('Stimme des Partners', select('stimme', [['', 'Standard'], ...speech.voices().map((v) => [v.name, v.name])]), speech.voices().length ? null : 'Auf diesem Gerät habe ich keine deutsche Stimme gefunden.'),
+    stimme.picker({ label: 'Stimme des Partners', standard: 'Wie in der App', value: store.get('stimme'), onpick: (name) => store.set('stimme', name), rate: () => store.get('tempo') }),
     field('Sprechtempo', select('tempo', [[0.8, 'Langsam'], [0.95, 'Normal'], [1.1, 'Schnell']])),
     h('label.toggle', h('input', { type: 'checkbox', checked: store.get('vorlesen'), onchange: (e) => store.set('vorlesen', e.target.checked) }), h('span', 'Partner laut vorlesen')),
     field('Zugangscode für den KI-Partner', h('input.input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, value: store.get('code'), onchange: (e) => store.set('code', e.target.value.trim()) }), ki ? 'Den Code bekommst du von der Person, die dir die App geschickt hat.' : 'Der KI-Partner ist auf diesem Server nicht eingerichtet.')),
