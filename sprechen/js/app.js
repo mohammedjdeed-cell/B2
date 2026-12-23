@@ -1,4 +1,4 @@
-import { h, mmss } from './dom.js';
+import { h, icon, mmss } from './dom.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
 import { script, askAI, aiAvailable } from './partner.js';
@@ -6,9 +6,9 @@ import { analyse } from './analyse.js';
 import { teil2 } from './teil2.js';
 
 const TEILE = {
-  1: { name: 'Über Erfahrungen sprechen', kurz: 'Erzähl etwa anderthalb Minuten und beantworte Fragen.', prep: 5 },
-  2: { name: 'Diskussion', kurz: 'Diskutiert über einen Text und sucht eine Lösung.', prep: 10 },
-  3: { name: 'Gemeinsam etwas planen', kurz: 'Macht Vorschläge und einigt euch auf einen Plan.', prep: 5 },
+  1: { name: 'Über Erfahrungen sprechen', kurz: 'Erzähl etwa anderthalb Minuten und beantworte Fragen.', prep: 5, symbol: 'history' },
+  2: { name: 'Diskussion', kurz: 'Diskutiert über einen Text und sucht eine Lösung.', prep: 10, symbol: 'messages-square' },
+  3: { name: 'Gemeinsam etwas planen', kurz: 'Macht Vorschläge und einigt euch auf einen Plan.', prep: 5, symbol: 'calendar-check' },
 };
 const SCHRITTE = {
   1: ['A erzählt etwa anderthalb Minuten.', 'B stellt ein bis zwei Fragen, A antwortet.', 'Dann wechselt ihr: B erzählt, A fragt.'],
@@ -29,7 +29,8 @@ let S = null; // the running session
 let cleanup = [];
 
 const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
-const button = (label, onclick, cls = '') => h(`button${cls ? `.${cls}` : ''}`, { type: 'button', onclick }, label);
+const button = (label, onclick, cls = '') => h(`button.btn${cls ? `.${cls}` : ''}`, { type: 'button', onclick }, label);
+const row = (href, symbol, name, note) => h('a.row', { href }, h('span.tile', icon(symbol)), h('span.txt', h('b', name), note && h('span', note)), icon('chevron-right', 'chev'));
 const taskOf = (teil) => data[teil].find((t) => t.id === S.aufgaben[teil]);
 const random = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -38,7 +39,7 @@ function show(...kids) {
   window.scrollTo(0, 0);
   root.querySelector('h1')?.focus();
 }
-const title = (text, back) => h('header.top', back && h('a.back', { href: back, 'aria-label': 'Zurück' }, '‹'), h('h1', { tabIndex: -1 }, text));
+const title = (text, back) => h('header.top', back && h('a.back', { href: back }, icon('chevron-left'), 'Sprechen'), h('h1', { tabIndex: -1 }, text));
 
 // Counts wall-clock time, so a locked phone or a background tab doesn't stop the clock.
 function clock(seconds, onTick) {
@@ -67,13 +68,14 @@ function home() {
   if (S?.phase === 'result') S = null;
   const verlauf = store.get('verlauf');
   show(
-    h('header.hero', h('a.home', { href: '../' }, '‹ Themen und Texte'), h('p.kicker', 'Mündliche Prüfung · telc Deutsch B2'), h('h1', { tabIndex: -1 }, 'Sprich. Lies nicht nur.')),
-    S && h('section.resume', h('p', 'Du hast eine laufende Übung.'), h('div.row', button('Fortsetzen', () => go('#/uebung'), 'primary'), button('Verwerfen', () => { S = null; home(); }, 'quiet'))),
-    h('a.exam', { href: '#/start/pruefung' }, h('strong', 'Ganze Prüfung'), h('span', '20 Minuten Vorbereitung, dann alle drei Teile')),
-    h('h2', 'Einen Teil üben'),
-    h('ol.teile', [1, 2, 3].map((n) => h('li', h('a', { href: `#/start/${n}` }, h('span.num', String(n)), h('span.what', h('strong', TEILE[n].name), h('span', TEILE[n].kurz)))))),
-    h('nav.links', h('a', { href: '#/redemittel' }, 'Redemittel'), h('a', { href: '#/einstellungen' }, 'Einstellungen')),
-    verlauf.length > 0 && h('section', h('h2', 'Letzte Übungen'), h('ul.log', verlauf.slice(0, 8).map((v) => h('li',
+    h('header.page-head', h('div', h('h1', { tabIndex: -1 }, 'Sprechen'), h('p', 'Mündliche Prüfung telc Deutsch B2. Sprich, lies nicht nur.'))),
+    S && h('section.panel.pad.resume', h('p', 'Du hast eine laufende Übung.'), h('div.flex', button('Fortsetzen', () => go('#/uebung'), 'primary'), button('Verwerfen', () => { S = null; home(); }, 'quiet'))),
+    h('section.panel.pad.exam', h('div.head', h('span.tile', icon('mic')), h('span', h('b', 'Ganze Prüfung'), h('span', '20 Minuten Vorbereitung, dann alle drei Teile'))),
+      h(`a.btn.big${S ? '' : '.primary'}`, { href: '#/start/pruefung' }, 'Prüfung starten', icon('arrow-right'))),
+    h('h2.label', 'Einen Teil üben'),
+    h('div.rows', [1, 2, 3].map((n) => row(`#/start/${n}`, TEILE[n].symbol, `Teil ${n}: ${TEILE[n].name}`, TEILE[n].kurz))),
+    h('div.group', h('h2.label', 'Hilfen'), h('div.rows', row('#/redemittel', 'message-square-quote', 'Redemittel zum Anhören', 'Für alle drei Teile, mit Übersetzung'), row('#/einstellungen', 'settings', 'Einstellungen', 'Stimme, Übersetzung, KI-Partner'))),
+    verlauf.length > 0 && h('div.group', h('h2.label', 'Letzte Übungen'), h('ul.rows.log', verlauf.slice(0, 8).map((v) => h('li',
       h('span', v.titel), h('span.meta', `${new Date(v.zeit).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · ${v.info}`))))),
   );
 }
@@ -92,10 +94,10 @@ function setup(what, wunsch) {
   const renderPicker = (filter = '') => {
     const geuebt = store.get('geuebt');
     const list = data[teil].filter((t) => t.titel.toLowerCase().includes(filter.toLowerCase()));
-    picker.replaceChildren(h('div.tasks', { role: 'radiogroup', 'aria-label': 'Thema' },
+    picker.replaceChildren(h('div.rows', { role: 'radiogroup', 'aria-label': 'Thema' },
       teil !== 1 && !filter && radio('aufgabe', '', 'Zufällig', 'Wie in der Prüfung: Du weißt vorher nicht, was kommt.', aufgabe === null, () => { aufgabe = null; }),
       list.map((t) => radio('aufgabe', t.id, t.titel, geuebt.includes(`${teil}:${t.id}`) ? 'Schon geübt' : null, aufgabe === t.id, () => { aufgabe = t.id; })),
-      !list.length && h('p.meta', 'Kein Thema gefunden.')));
+      !list.length && h('p.option.meta', 'Kein Thema gefunden.')));
   };
   if (!exam) {
     aufgabe = data[teil].find((t) => String(t.id) === wunsch)?.id ?? (teil === 1 ? data[1][0].id : null);
@@ -113,25 +115,25 @@ function setup(what, wunsch) {
 
   show(
     title(exam ? 'Ganze Prüfung' : `Teil ${teil}: ${TEILE[teil].name}`, '#/'),
-    h('fieldset', h('legend', 'Mit wem übst du?'),
+    h('fieldset', h('legend', 'Mit wem übst du?'), h('div.rows',
       radio('partner', 'skript', 'Allein, mit festem Skript', 'Funktioniert offline. Der Partner spricht, versteht dich aber nicht.', partner === 'skript', () => { partner = 'skript'; }),
       radio('partner', 'ki', 'Allein, mit KI-Partner', !ki ? 'Noch nicht eingerichtet oder keine Verbindung.' : store.get('code') ? 'Reagiert auf das, was du sagst, und gibt dir danach Rückmeldung. Dein Text wird dafür an den KI-Dienst Claude geschickt.' : 'Trag zuerst in den Einstellungen den Zugangscode ein.', partner === 'ki', () => { partner = 'ki'; }, !(ki && store.get('code'))),
-      radio('partner', 'freund', 'Zu zweit an einem Handy', 'Am nächsten an der echten Prüfung. Legt das Handy zwischen euch.', false, () => { partner = 'freund'; })),
-    teil === 2 && h('fieldset', h('legend', 'Deine Position (allein)'),
-      radio('haltung', 'pro', 'Eher dafür', null, true, () => { haltung = 'pro'; }), radio('haltung', 'contra', 'Eher dagegen', null, false, () => { haltung = 'contra'; })),
+      radio('partner', 'freund', 'Zu zweit an einem Handy', 'Am nächsten an der echten Prüfung. Legt das Handy zwischen euch.', false, () => { partner = 'freund'; }))),
+    teil === 2 && h('fieldset', h('legend', 'Deine Position (allein)'), h('div.rows',
+      radio('haltung', 'pro', 'Eher dafür', null, true, () => { haltung = 'pro'; }), radio('haltung', 'contra', 'Eher dagegen', null, false, () => { haltung = 'contra'; }))),
     !exam && h('fieldset', h('legend', 'Thema'),
-      data[teil].length > 12 && h('input.search', { type: 'search', placeholder: 'Thema suchen', 'aria-label': 'Thema suchen', oninput: (e) => renderPicker(e.target.value) }), picker),
+      data[teil].length > 12 && h('div.search', icon('search'), h('input.input', { type: 'search', placeholder: 'Thema suchen', 'aria-label': 'Thema suchen', oninput: (e) => renderPicker(e.target.value) })), picker),
     exam && h('p.meta', 'Dein Thema für Teil 1 wählst du in der Vorbereitung. Teil 2 und 3 werden ausgelost.'),
-    h('div.sticky', button('Vorbereitung starten', start, 'primary')),
+    h('div.sticky', button('Vorbereitung starten', start, 'primary.big')),
   );
 }
 
 // ---------- Task sheet ----------
 function sheet(teil, { withText = true } = {}) {
   const t = taskOf(teil);
-  if (teil === 1) return h('div.sheet', h('h3', t.titel), h('ul', t.leitfragen.map((f) => h('li', f))));
-  if (teil === 3) return h('div.sheet', h('h3', t.titel), h('p', t.situation), h('ul', t.punkte.map((p) => h('li', p))));
-  return h('div.sheet', h('h3', t.titel), withText && t.text.split(/\n+/).map((p) => h('p', p)), t.hinweis && h('p.meta', t.hinweis),
+  if (teil === 1) return h('div.panel.task', h('h3', t.titel), h('ul', t.leitfragen.map((f) => h('li', f))));
+  if (teil === 3) return h('div.panel.task', h('h3', t.titel), h('p', t.situation), h('ul', t.punkte.map((p) => h('li', p))));
+  return h('div.panel.task', h('h3', t.titel), withText && t.text.split(/\n+/).map((p) => h('p', p)), t.hinweis && h('p.meta', t.hinweis),
     S.partner !== 'freund' && h('p.role', `Deine Position: eher ${S.haltung === 'pro' ? 'dafür' : 'dagegen'}`));
 }
 
@@ -142,19 +144,19 @@ function prep() {
   const time = h('span.time', '');
   const block = (teil) => {
     const hint = h('p.meta', 'Nur Stichworte. Ganze Sätze hindern dich am freien Sprechen.');
-    const area = h('textarea', { rows: 5, 'aria-label': `Notizen zu Teil ${teil}`, placeholder: 'Stichworte', value: S.notizen[teil] ?? '', oninput: (e) => {
+    const area = h('textarea.input', { rows: 5, 'aria-label': `Notizen zu Teil ${teil}`, placeholder: 'Stichworte', value: S.notizen[teil] ?? '', oninput: (e) => {
       S.notizen[teil] = e.target.value;
       hint.classList.toggle('warn', e.target.value.split('\n').some((l) => l.trim().split(/\s+/).length > 8));
     } });
     const blatt = h('div', sheet(teil));
-    return h('section.prep', h('h2', h('span.num', String(teil)), TEILE[teil].name),
-      teil === 1 && S.exam && h('label.field', 'Dein Thema', h('select', { onchange: (e) => { S.aufgaben[1] = e.target.value; blatt.replaceChildren(sheet(1)); } },
+    return h('section.prep', h('h2', h('span.n', String(teil)), TEILE[teil].name),
+      teil === 1 && S.exam && h('label.field', 'Dein Thema', h('select.input', { onchange: (e) => { S.aufgaben[1] = e.target.value; blatt.replaceChildren(sheet(1)); } },
         data[1].map((t) => h('option', { value: t.id, selected: t.id === S.aufgaben[1] }, t.titel)))),
       blatt, area, hint, !S.exam && phraseBox(teil));
   };
   const begin = () => { S.phase = 'speak'; session(); };
   show(h('header.bar', h('h1', { tabIndex: -1 }, 'Vorbereitung'), time), S.teile.map(block),
-    h('div.sticky', button('Jetzt sprechen', begin, 'primary'), button('Abbrechen', quit, 'quiet')));
+    h('div.sticky', button('Jetzt sprechen', begin, 'primary.big'), button('Abbrechen', quit, 'quiet')));
   keepAwake();
   clock((S.prepEnd - Date.now()) / 1000, (s) => { time.textContent = mmss(s); time.classList.toggle('over', s < 0); });
 }
@@ -181,7 +183,7 @@ function speakHeader(teil, onEnd) {
   keepAwake();
   const seconds = clock(PART_SECONDS, (s) => { time.textContent = mmss(s); time.classList.toggle('low', s < 60 && s >= 0); time.classList.toggle('over', s < 0); });
   const last = S.pos === S.teile.length - 1;
-  const head = h('header.bar', h('h1', { tabIndex: -1 }, `Teil ${teil}`), time, button(last ? 'Beenden' : `Weiter zu Teil ${S.teile[S.pos + 1]}`, onEnd, 'small'));
+  const head = h('header.bar', h('h1', { tabIndex: -1 }, `Teil ${teil}`), time, button(last ? 'Beenden' : `Weiter zu Teil ${S.teile[S.pos + 1]}`, onEnd));
   const notes = S.notizen[teil]?.trim();
   const aid = h('details.aid', h('summary', 'Aufgabe und Notizen'), sheet(teil), notes && h('pre.notes', notes));
   return { head, aid, seconds };
@@ -198,16 +200,16 @@ function speakSolo(teil) {
   let done = false;
 
   const log = h('div.log-chat', { role: 'log', 'aria-live': 'polite' });
-  const live = h('textarea', { rows: 3, placeholder: speech.canRecognise ? 'Sprich, oder tippe hier' : 'Tippe hier, was du sagst', 'aria-label': 'Deine Antwort' });
+  const live = h('textarea.input', { rows: 3, placeholder: speech.canRecognise ? 'Sprich, oder tippe hier' : 'Tippe hier, was du sagst', 'aria-label': 'Deine Antwort' });
   const status = h('p.status', { role: 'status' }, '');
-  const talk = button('Sprechen', toggle, 'talk');
-  const send = button('Senden', () => submit(live.value), 'small');
-  const aloud = lines && !speech.canRecognise && button('Ich habe laut geantwortet', () => submit('', true), 'small');
+  const talk = button([icon('mic'), 'Sprechen'], toggle, 'primary.talk');
+  const send = button('Senden', () => submit(live.value));
+  const aloud = lines && !speech.canRecognise && button('Ich habe laut geantwortet', () => submit('', true));
 
   const { head, aid, seconds } = speakHeader(teil, async () => { await end(); nextPart(); });
 
   function bubble(wer, text) {
-    const el = h(`div.bubble.${wer}`, h('span.who', wer === 'ich' ? 'Du' : 'Partner'), h('p', text));
+    const el = h(wer === 'ich' ? 'div.bubble.right' : 'div.bubble', h('span.who', wer === 'ich' ? 'Du' : 'Partner'), h('p', text));
     log.append(el);
     el.scrollIntoView({ block: 'nearest' });
   }
@@ -227,7 +229,7 @@ function speakSolo(teil) {
       } catch (err) {
         if (closed) return;
         busy(false, err.message);
-        status.append(' ', button('Noch einmal versuchen', partnerTurn, 'link'));
+        status.append(' ', h('button.link', { type: 'button', onclick: partnerTurn }, 'Noch einmal versuchen'));
         return;
       }
     }
@@ -259,7 +261,7 @@ function speakSolo(teil) {
     });
   }
   function setTalking(on) {
-    talk.textContent = on ? 'Fertig' : 'Sprechen';
+    talk.replaceChildren(icon(on ? 'circle-stop' : 'mic'), on ? 'Fertig' : 'Sprechen');
     talk.classList.toggle('on', on);
     talk.disabled = false;
     send.disabled = live.readOnly = on;
@@ -285,7 +287,7 @@ function speakSolo(teil) {
   }
   cleanup.push(() => { closed = true; speech.stopSpeaking(); mic?.stop(); });
 
-  show(head, aid, log, h('div.composer', status, live, h('div.row', speech.canRecognise && talk, send, aloud)), !S.exam && phraseBox(teil));
+  show(head, aid, log, h('div.composer', status, live, h('div.flex', speech.canRecognise && talk, send, aloud)), !S.exam && phraseBox(teil));
   partnerTurn();
 }
 
@@ -323,9 +325,9 @@ function speakPair(teil) {
       recStatus.textContent = 'Aufnahme läuft.';
       rec.remove();
     } catch { rec.disabled = false; recStatus.textContent = 'Das Mikrofon ist nicht erlaubt. Ihr könnt auch ohne Aufnahme üben.'; }
-  }, 'small');
+  });
   show(head, h('p', 'Tippt auf den Buchstaben der Person, die gerade spricht. So seht ihr am Ende, ob beide gleich viel gesprochen haben.'),
-    h('div.speakers', buttons.A, buttons.B), h('ol.steps', SCHRITTE[teil].map((s) => h('li', s))), aid, recStatus, rec, !S.exam && phraseBox(teil));
+    h('div.speakers', buttons.A, buttons.B), h('ol.panel.steps', SCHRITTE[teil].map((s) => h('li', s))), aid, recStatus, rec, !S.exam && phraseBox(teil));
 }
 
 // ---------- Result ----------
@@ -343,8 +345,8 @@ function finish() {
 function result() {
   show(title('Rückblick', '#/'), S.teile.map((teil) => {
     const g = S.gespraech[teil];
-    return h('section.result', h('h2', h('span.num', String(teil)), taskOf(teil).titel), g.paar ? pairResult(g) : soloResult(teil, g), checklist(teil), teil === 2 && examples());
-  }), h('div.sticky', button('Fertig', () => { S = null; go('#/'); }, 'primary'), !S.exam && button('Gleiches Thema noch einmal', () => {
+    return h('section.result', h('h2', h('span.n', String(teil)), taskOf(teil).titel), g.paar ? pairResult(g) : soloResult(teil, g), checklist(teil), teil === 2 && examples());
+  }), h('div.sticky', button('Fertig', () => { S = null; go('#/'); }, 'primary.big'), !S.exam && button('Gleiches Thema noch einmal', () => {
     Object.assign(S, { pos: 0, phase: 'speak', gespraech: {} }); session();
   }, 'quiet')));
 }
@@ -365,20 +367,20 @@ function soloResult(teil, g) {
   if (!s.woerter) return h('p', 'Für diesen Teil gibt es keinen Text, den ich auswerten kann.');
   const lang = store.get('hilfe');
   return [
-    h('dl.stats', [['Wörter von dir', s.woerter], ['Anteil am Gespräch', `${s.anteil} %`], ['Rückfragen', s.fragen], ['Verschiedene Konnektoren', s.konnektoren.length], g.sekunden >= 1 && ['Deine Sprechzeit', `${mmss(Math.round(g.sekunden))} min`]].filter(Boolean).map(([k, v]) => h('div', h('dt', k), h('dd', String(v))))),
+    h('dl.panel.stats', [['Wörter von dir', s.woerter], ['Anteil am Gespräch', `${s.anteil} %`], ['Rückfragen', s.fragen], ['Verschiedene Konnektoren', s.konnektoren.length], g.sekunden >= 1 && ['Deine Sprechzeit', `${mmss(Math.round(g.sekunden))} min`]].filter(Boolean).map(([k, v]) => h('div', h('dt', k), h('dd', String(v))))),
     s.konnektoren.length > 0 && h('p.meta', `Konnektoren: ${s.konnektoren.join(', ')}`),
     s.fehlend.length > 0 && h('details.phrases', h('summary', 'Das kam noch nicht vor'), s.fehlend.map((r) => h('div', h('h4', r.titel), h('ul', r.saetze.slice(0, 2).map((x) => phrase(x, lang)))))),
     S.partner === 'ki' && aiFeedback(teil, g),
-    h('details.aid', h('summary', 'Gespräch nachlesen'), g.verlauf.map((z) => h(`div.bubble.${z.wer}`, h('span.who', z.wer === 'ich' ? 'Du' : 'Partner'), h('p', z.text || '(laut gesprochen)')))),
+    h('details.aid', h('summary', 'Gespräch nachlesen'), g.verlauf.map((z) => h(z.wer === 'ich' ? 'div.bubble.right' : 'div.bubble', h('span.who', z.wer === 'ich' ? 'Du' : 'Partner'), h('p', z.text || '(laut gesprochen)')))),
   ];
 }
 
 function aiFeedback(teil, g) {
-  const box = h('div.feedback');
+  const box = h('div.panel.pad.feedback');
   const load = async () => {
     box.replaceChildren(h('p.status', { role: 'status' }, 'Rückmeldung wird geschrieben. Das kann eine halbe Minute dauern.'));
     try { g.feedback ??= await askAI('feedback', store.get('code'), { teil, aufgabe: S.aufgaben[teil], haltung: S.haltung, verlauf: g.verlauf }); paint(); }
-    catch (err) { box.replaceChildren(h('p.status', { role: 'status' }, err.message), button('Noch einmal versuchen', load, 'small')); }
+    catch (err) { box.replaceChildren(h('p.status', { role: 'status' }, err.message), button('Noch einmal versuchen', load)); }
   };
   const list = (name, items) => items.length > 0 && h('div', h('h4', name), h('ul', items.map((x) => h('li', x))));
   const paint = () => {
@@ -394,14 +396,14 @@ function aiFeedback(teil, g) {
   return box;
 }
 
-const checklist = (teil) => h('fieldset.check', h('legend', S.partner === 'freund' ? 'Prüft euch gegenseitig' : 'Prüf dich selbst'), CHECK[teil].map((c) => h('label', h('input', { type: 'checkbox' }), h('span', c))));
+const checklist = (teil) => h('fieldset.check', h('legend', S.partner === 'freund' ? 'Prüft euch gegenseitig' : 'Prüf dich selbst'), h('div.rows', CHECK[teil].map((c) => h('label', h('input', { type: 'checkbox' }), h('span', c)))));
 
 function examples() {
   const t = taskOf(2);
   return h('details.aid', h('summary', 'Argumente und Beispieldialog'),
     h('h4', 'Dafür'), h('ul', t.pro.map((x) => h('li', x))), h('h4', 'Dagegen'), h('ul', t.contra.map((x) => h('li', x))),
     h('h4', 'Mögliche Lösung'), h('p', t.schluss), h('h4', 'Beispieldialog'),
-    t.dialog.map((d, i) => h(`div.bubble.${d.rolle === 'A' ? 'partner' : 'ich'}`, h('span.who', `${d.rolle} · ${i + 1}. ${d.schritt}`), h('p', d.de))));
+    t.dialog.map((d, i) => h(d.rolle === 'A' ? 'div.bubble' : 'div.bubble.right', h('span.who', `${d.rolle} · ${i + 1}. ${d.schritt}`), h('p', d.de))));
 }
 
 function session() {
@@ -417,32 +419,28 @@ function session() {
 function phrases() {
   const lang = store.get('hilfe');
   show(title('Redemittel', '#/'), h('p', 'Lern lieber wenige Sätze sicher als viele halb. Tipp auf einen Satz, um ihn zu hören.'),
-    data.redemittel.map((g) => h('section.group', h('h2', g.titel), h('p.meta', `Teil ${g.teile.join(', ')}`), h('ul.big', g.saetze.map((s) => {
+    data.redemittel.map((g) => h('section.group', h('h2.label', g.titel, h('span', `Teil ${g.teile.join(', ')}`)), h('ul.rows', g.saetze.map((s) => {
       const li = phrase(s, lang);
-      return h('li', button([...li.childNodes], () => speech.speak(s[0].replace(/…/g, ' '), { voice: store.get('stimme'), rate: store.get('tempo') }), 'say'));
+      return h('li', h('button.say', { type: 'button', onclick: () => speech.speak(s[0].replace(/…/g, ' '), { voice: store.get('stimme'), rate: store.get('tempo') }) }, [...li.childNodes]));
     })))));
 }
 
 function settings() {
   const field = (label, el, note) => h('label.field', label, el, note && h('span.meta', note));
-  const select = (key, options, after) => h('select', { onchange: (e) => { store.set(key, typeof store.get(key) === 'number' ? Number(e.target.value) : e.target.value); after?.(); } }, options.map(([v, l]) => h('option', { value: v, selected: String(store.get(key)) === String(v) }, l)));
-  show(title('Einstellungen', '#/'),
+  const select = (key, options, after) => h('select.input', { onchange: (e) => { store.set(key, typeof store.get(key) === 'number' ? Number(e.target.value) : e.target.value); after?.(); } }, options.map(([v, l]) => h('option', { value: v, selected: String(store.get(key)) === String(v) }, l)));
+  show(title('Einstellungen', '#/'), h('div.panel.pad.set',
     field('Übersetzung der Redemittel', select('hilfe', [['en', 'English'], ['ar', 'العربية'], ['aus', 'Keine, nur Deutsch']])),
-    field('Darstellung', h('select', { onchange: (e) => { try { localStorage.setItem(THEME_KEY, e.target.value); } catch { /* storage unavailable */ } applyTheme(e.target.value); } },
-      [['system', 'Wie das Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => h('option', { value: v, selected: savedTheme() === v }, l)))),
+    field('Darstellung', h('select.input', { onchange: (e) => { try { localStorage.setItem(THEME_KEY, e.target.value); } catch { /* storage unavailable */ } UI.applyDisplay(); } },
+      [['system', 'Wie das Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => h('option', { value: v, selected: UI.read(THEME_KEY, 'system') === v }, l)))),
     field('Stimme des Partners', select('stimme', [['', 'Standard'], ...speech.voices().map((v) => [v.name, v.name])]), speech.voices().length ? null : 'Auf diesem Gerät habe ich keine deutsche Stimme gefunden.'),
     field('Sprechtempo', select('tempo', [[0.8, 'Langsam'], [0.95, 'Normal'], [1.1, 'Schnell']])),
     h('label.toggle', h('input', { type: 'checkbox', checked: store.get('vorlesen'), onchange: (e) => store.set('vorlesen', e.target.checked) }), h('span', 'Partner laut vorlesen')),
-    field('Zugangscode für den KI-Partner', h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, value: store.get('code'), onchange: (e) => store.set('code', e.target.value.trim()) }), ki ? 'Den Code bekommst du von der Person, die dir die App geschickt hat.' : 'Der KI-Partner ist auf diesem Server nicht eingerichtet.'),
-    h('p.meta', speech.canRecognise ? 'Die Spracherkennung kommt von deinem Browser. Je nach Browser wird dein Ton dafür an dessen Anbieter geschickt.' : 'Dieser Browser hat keine Spracherkennung. In Chrome auf Android funktioniert sie.'));
+    field('Zugangscode für den KI-Partner', h('input.input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false, value: store.get('code'), onchange: (e) => store.set('code', e.target.value.trim()) }), ki ? 'Den Code bekommst du von der Person, die dir die App geschickt hat.' : 'Der KI-Partner ist auf diesem Server nicht eingerichtet.')),
+    h('p.meta', { style: 'margin-top:1rem' }, speech.canRecognise ? 'Die Spracherkennung kommt von deinem Browser. Je nach Browser wird dein Ton dafür an dessen Anbieter geschickt.' : 'Dieser Browser hat keine Spracherkennung. In Chrome auf Android funktioniert sie.'));
 }
 
 // The main app and this one share one setting.
 const THEME_KEY = 'b2_theme_setting';
-function savedTheme() { try { return localStorage.getItem(THEME_KEY) ?? 'system'; } catch { return 'system'; } }
-function applyTheme(t = savedTheme()) {
-  if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-}
 
 // ---------- Start ----------
 function runCleanup() { cleanup.forEach((f) => f()); cleanup = []; }
@@ -450,6 +448,7 @@ function route() {
   const [, page = '', arg, wunsch] = location.hash.split('/');
   // Leaving mid-conversation: restart that part on return, because the mic and clock have stopped.
   runCleanup();
+  document.body.className = page === 'uebung' ? 'running' : page === 'start' ? 'setup' : '';
   if (page === 'start') return setup(arg, wunsch);
   if (page === 'uebung') return session();
   if (page === 'redemittel') return phrases();
@@ -457,7 +456,7 @@ function route() {
   return home();
 }
 
-applyTheme();
+UI.nav('sprechen', '../');
 try {
   const load = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
   const [t1, t3, redemittel, diskussionen, vorlagen] = await Promise.all(['data/teil1.json', 'data/teil3.json', 'data/redemittel.json', '../diskussionen.json', '../template.json'].map(load));

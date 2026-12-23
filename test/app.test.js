@@ -61,7 +61,9 @@ test('offline cache lists only files that exist, and every module and data file'
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const assets = [...sw.match(/ASSETS = \[([\s\S]*?)\]/)[1].matchAll(/'(.+?)'/g)].map((m) => m[1]);
   for (const a of assets) await access(new URL(`../${a}`, import.meta.url));
-  for (const f of await readdir(new URL('../sprechen/js/', import.meta.url))) assert.ok(assets.includes(`./sprechen/js/${f}`), f);
+  for (const dir of ['sprechen/js/', 'ui/']) {
+    for (const f of await readdir(new URL(`../${dir}`, import.meta.url))) assert.ok(assets.includes(`./${dir}${f}`), f);
+  }
 });
 
 test('analysis counts only what the learner said', () => {
