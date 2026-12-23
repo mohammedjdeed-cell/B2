@@ -1,0 +1,64 @@
+/* Memory pictures: the colour of each world, and the scene. Any element with data-welt takes on its colour. */
+[data-welt=strand] { --ink: #a5470b; --ink-soft: #fceee1; --w1: #ffcf94; --w2: #f3a052; --w3: #d9772a; --w4: #9c4a12; }
+[data-welt=stadt] { --ink: #1f5fae; --ink-soft: #e4eefa; --w1: #a9cbf0; --w2: #6a9fdc; --w3: #3a72b8; --w4: #1d4780; }
+[data-welt=berge] { --ink: #0f6b66; --ink-soft: #e1f1ef; --w1: #a4d9d2; --w2: #5fb3a9; --w3: #2f8b81; --w4: #14564f; }
+[data-welt=dorf] { --ink: #93307a; --ink-soft: #f8e8f4; --w1: #f0bfe1; --w2: #d587bf; --w3: #b0559a; --w4: #732561; }
+[data-welt=weltall] { --ink: #5443b0; --ink-soft: #ecebfb; --w1: #c4bbf5; --w2: #9486e0; --w3: #6c5bc6; --w4: #3f3190; }
+[data-theme=dark] [data-welt=strand] { --ink: #ffb37a; --ink-soft: #33200f; }
+[data-theme=dark] [data-welt=stadt] { --ink: #8dbcff; --ink-soft: #14253d; }
+[data-theme=dark] [data-welt=berge] { --ink: #5ccbbd; --ink-soft: #12302d; }
+[data-theme=dark] [data-welt=dorf] { --ink: #f09bd6; --ink-soft: #33182c; }
+[data-theme=dark] [data-welt=weltall] { --ink: #b3a7ff; --ink-soft: #221d42; }
+
+.pic { display: block; width: 1.75rem; height: 1.75rem; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The scene looks the same in the light and the dark theme, so the remembered picture never changes. */
+.scene { --sun: #fff2b8; --sky: #fffaf0; --shade: transparent; position: relative; isolation: isolate; overflow: hidden; direction: ltr; border-radius: 14px; background: linear-gradient(color-mix(in oklab, var(--w1) 60%, var(--sky)), var(--sky)); }
+.scene[data-licht=morgen] { --sun: #ffd9a0; --sky: #ffe9da; }
+.scene[data-licht=tag] { --sun: #ffe36b; --sky: #f3fbff; }
+.scene[data-licht=abend] { --sun: #ff8d5c; --sky: #ffc59c; }
+.scene[data-licht=nacht] { --sun: #f4f1d6; --sky: color-mix(in oklab, var(--w4) 70%, #0b1030); --shade: rgb(11 16 48 / .42); background: linear-gradient(#0f1538, var(--sky)); }
+.scenery { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; }
+.scene::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--shade); mix-blend-mode: multiply; }
+.scenery .far { fill: var(--w1); } .scenery .mid { fill: var(--w2); } .scenery .near { fill: var(--w3); } .scenery .deep { fill: var(--w4); }
+.scenery .light { fill: #fff; opacity: .85; } .scenery .lit { fill: #ffe9a3; }
+.scenery .orb { fill: var(--sun); } .scenery .glow { fill: var(--sun); opacity: .35; }
+.scenery .cloud { fill: #fff; opacity: .75; } .scenery .star { fill: #fff; }
+.scenery :is(.wave, .road, .ring, .trunk) { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+.scenery .road { stroke-dasharray: 14 12; } .scenery .ring { stroke-width: 6; stroke: var(--w3); opacity: 1; } .scenery .trunk { stroke: var(--w4); stroke-width: 7; opacity: 1; }
+
+.places { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .25rem; min-height: 21rem; padding: .75rem .5rem 1rem; }
+.place-side { display: flex; flex-direction: column; justify-content: space-around; gap: .625rem; }
+.place-side.pro { --c: #1f7a4d; } .place-side.contra { --c: #b8304a; }
+.place-side > b { align-self: center; padding: .1rem .7rem; border-radius: 1rem; background: var(--c); color: #fff; font-size: .8125rem; font-weight: 650; }
+.landmark { align-self: center; display: grid; place-items: center; width: clamp(4.5rem, 22vw, 8rem); aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .55); box-shadow: 0 0 0 8px rgb(255 255 255 / .22); }
+.landmark .pic { width: 72%; height: 72%; }
+.place { display: grid; justify-items: center; gap: .25rem; min-width: 0; max-width: 100%; align-self: center; padding: 0; border: 0; background: none; color: #18181b; }
+.disc { position: relative; display: grid; place-items: center; width: 3.75rem; height: 3.75rem; border: 3px solid var(--c); border-radius: 50%; background: #fff; color: var(--c); font-size: 1.25rem; font-weight: 700; transition: transform .2s; }
+.disc .pic { width: 2.5rem; height: 2.5rem; }
+.place .word-tag { max-width: 100%; padding: .05rem .5rem; border-radius: .6rem; background: rgb(255 255 255 / .92); font-size: .8125rem; font-weight: 600; line-height: 1.35; hyphens: auto; overflow-wrap: anywhere; }
+.place .unseen { visibility: hidden; }
+.place[aria-pressed=true] .disc { transform: scale(1.14); box-shadow: 0 0 0 4px #fff, 0 8px 20px rgb(0 0 0 / .3); }
+.place:focus-visible { outline: 3px solid #18181b; outline-offset: 2px; border-radius: 14px; box-shadow: 0 0 0 7px #fff; }
+.mark { position: absolute; inset: auto -.4rem -.3rem auto; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: #18181b; color: #fff; }
+.mark .i { width: .9rem; height: .9rem; stroke-width: 3; }
+@media (min-width: 640px) {
+  .places { min-height: 25rem; padding: 1.25rem 1rem 1.5rem; }
+  .place-side.pro .place:nth-of-type(even) { translate: 2.5rem 0; }
+  .place-side.contra .place:nth-of-type(even) { translate: -2.5rem 0; }
+  .disc { width: 4.5rem; height: 4.5rem; } .disc .pic { width: 3.1rem; height: 3.1rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .disc .pic, .landmark .pic { animation: bob 3.6s ease-in-out infinite alternate; animation-delay: calc(var(--n, 0) * -.7s); }
+  .cloud { animation: drift 26s ease-in-out infinite alternate; } .cloud.late { animation-duration: 38s; animation-direction: alternate-reverse; }
+  .star { animation: twinkle 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -.6s); }
+  .wave { animation: drift 7s ease-in-out infinite alternate; }
+  .glow { animation: twinkle 5s ease-in-out infinite alternate; }
+  @keyframes bob { from { transform: translateY(2px) rotate(-3deg); } to { transform: translateY(-3px) rotate(3deg); } }
+  @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
+  @keyframes twinkle { from { opacity: .2; } to { opacity: .55; } }
+  .star { animation-name: blink; } @keyframes blink { from { opacity: .25; } to { opacity: 1; } }
+}
+@media print { .merkbild { display: none; } }

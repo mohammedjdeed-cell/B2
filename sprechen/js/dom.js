@@ -18,4 +18,10 @@ export function icon(name, cls) {
   t.innerHTML = UI.icon(name, cls);
   return t.content.firstChild;
 }
+// A memory picture from ui/bilder.js
+export function bild(name) {
+  const t = document.createElement('template');
+  t.innerHTML = window.MERK.bild(name);
+  return t.content.firstChild;
+}
 export const mmss = (s) => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;
