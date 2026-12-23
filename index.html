@@ -144,6 +144,8 @@
     }
 
     [contenteditable="true"] p,
+    /* Each move of a turn stands on its own line. */
+    [data-block-key^="dialog_de_"], [data-block-key="pers_erfahrung_de"], [data-block-key="einleitung_de"] { white-space: pre-line; }
     [contenteditable="true"] div:not([data-block-key]) {
         margin: 0 !important;
         padding: 0 !important;

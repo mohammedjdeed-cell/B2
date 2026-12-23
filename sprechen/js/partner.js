@@ -3,6 +3,9 @@
 const VERTEIDIGEN = ['Da bin ich mir nicht so sicher.', 'Das verstehe ich, aber ich sehe auch die andere Seite.', 'Ehrlich gesagt bin ich da skeptisch.', 'Das ist ein Argument. Trotzdem gibt es etwas, das dagegen spricht.'];
 const ZURUECK = ['Was sagst du dazu?', 'Wie würdest du darauf antworten?', 'Findest du das nicht wichtig?', 'Hast du dafür ein Gegenargument?'];
 
+// Some arguments are written as "dass …", ready to follow "Ein Pluspunkt ist, …".
+const satz = (argument) => (argument.startsWith('dass ') ? `Man sollte bedenken, ${argument}` : argument);
+
 export function script(teil, task, haltung, zufall = Math.random) {
   const pick = (list, not) => { const rest = list.filter((x) => x !== not); return rest[Math.floor(zufall() * rest.length)]; };
   if (teil === 1) {
@@ -22,8 +25,8 @@ export function script(teil, task, haltung, zufall = Math.random) {
     const z = pick(ZURUECK);
     return [
       'Wir haben ja beide den Text gelesen. Worum geht es deiner Meinung nach, und was hältst du davon?',
-      `${v} ${a} ${z}`,
-      `${pick(VERTEIDIGEN, v)} ${b} ${pick(ZURUECK, z)}`,
+      `${v} ${satz(a)} ${z}`,
+      `${pick(VERTEIDIGEN, v)} ${satz(b)} ${pick(ZURUECK, z)}`,
       'Mich würde interessieren, wie das in deinem Heimatland ist. Hast du selbst Erfahrungen damit gemacht?',
       'Wir sind uns nicht in allem einig. Welche Lösung wäre denn für uns beide akzeptabel?',
       'Damit kann ich gut leben. Danke für die Diskussion, ich habe ein paar neue Argumente gehört.',

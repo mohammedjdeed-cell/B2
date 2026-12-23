@@ -40,7 +40,7 @@ test('rejects a wrong code and bad input without calling Claude', async () => {
 test('partner gets the text, the opposite side and an alternating conversation', async () => {
   const res = await post('partner', talk);
   assert.deepEqual(await res.json(), { text: 'Da bin ich anderer Meinung.' });
-  assert.match(seen[0].system, /Uniformen lösen tiefere soziale Probleme/);
+  assert.match(seen[0].system, /Uniformen lösen echte soziale Probleme/);
   assert.doesNotMatch(seen[0].system, /Mögliche Argumente für dich:.*Gemeinschaftsgefühl/);
   assert.deepEqual(seen[0].messages.map((m) => m.role), ['user', 'assistant', 'user']);
   await post('partner', { ...talk, restSekunden: 30 });

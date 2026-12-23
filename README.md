@@ -11,7 +11,7 @@ Practice app for the oral exam telc Deutsch B2. Static page plus three small fun
 | File | Holds |
 |---|---|
 | `diskussionen.json` | The 52 texts. `hinweis` is an optional note where the facts in a text are out of date. |
-| `template.json` | Arguments, experience, conclusion and model dialogue for each text. Every dialogue has the same seven steps (`schritt`). |
+| `template.json` | Arguments (at least three for and three against), experience, conclusion and model dialogue for each text. Every dialogue has the same five turns (`schritt`): topic and text, two advantages, one advantage and two disadvantages, one disadvantage and own experience, conclusion. The owner set this structure; keep it. |
 | `sprechen/data/redemittel.json` | Phrases for both parts of the app. |
 | `sprechen/data/teil1.json`, `teil3.json` | Tasks for Teil 1 and 3. |
 
