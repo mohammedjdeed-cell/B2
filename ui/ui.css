@@ -126,7 +126,7 @@ body { padding-bottom: calc(var(--tabbar) + env(safe-area-inset-bottom)); }
 .tile .i { width: 1.35rem; height: 1.35rem; }
 
 /* ---------- fields ---------- */
-.field { display: grid; gap: .35rem; font-size: .875rem; font-weight: 550; }
+.field { display: grid; align-content: start; gap: .35rem; font-size: .875rem; font-weight: 550; }
 .input { width: 100%; min-height: 46px; padding: .6rem .8rem; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--surface); font-size: max(1rem, 16px); font-weight: 400; }
 textarea.input { line-height: 1.5; resize: vertical; }
 .input::placeholder { color: var(--faint); opacity: 1; }
@@ -147,3 +147,11 @@ textarea.input { line-height: 1.5; resize: vertical; }
   @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Choice of the reading voice (stimme/stimme.js) */
+.voice { grid-template-columns: 1fr auto; align-items: end; align-content: start; }
+.voice label { display: grid; gap: .35rem; min-width: 0; }
+.voice-note { grid-column: 1 / -1; font-weight: 400; }
+.voice-note .meta { display: flex; flex-wrap: wrap; gap: .25rem .75rem; }
+.voice-note :is(.link, a) { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-decoration: underline; cursor: pointer; }
+.voice-note progress { width: 100%; accent-color: var(--ink); }

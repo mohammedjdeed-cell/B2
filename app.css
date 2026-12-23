@@ -99,6 +99,7 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .dialog .who { flex: 1; }
 .dialog .bubble .acts { margin-inline-end: -.75rem; }
 
+.audio-btn.waiting .i { opacity: .35; }
 .audio-btn.playing { color: var(--ink); background: var(--ink-soft); }
 @media (prefers-reduced-motion: no-preference) { .audio-btn.playing .i { animation: pulse 1s ease-in-out infinite alternate; } @keyframes pulse { to { opacity: .45; } } }
 

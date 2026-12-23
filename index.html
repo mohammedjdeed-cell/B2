@@ -15,6 +15,16 @@
     <link rel="stylesheet" href="./ui/ui.css">
     <link rel="stylesheet" href="./ui/bilder.css">
     <link rel="stylesheet" href="./app.css">
+    <script type="module">
+        import * as Stimme from './stimme/stimme.js';
+        window.Stimme = Stimme;
+        const speed = document.getElementById('drawer-voice-speed');
+        speed.value = UI.read('b2_voice_speed', '1.0');
+        document.getElementById('voice-field').replaceWith(Stimme.picker({
+            label: 'Stimme', standard: 'Standard-Stimme', value: UI.read('b2_selected_voice', ''),
+            onpick: (name) => localStorage.setItem('b2_selected_voice', name), rate: () => Number(speed.value),
+        }));
+    </script>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Loaded without holding up the first paint. -->
     <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Newsreader:opsz,wght@6..72,600&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap">
@@ -129,7 +139,7 @@
         <div class="group">
             <h2 class="label">Stimme beim Vorlesen</h2>
             <div class="panel set two">
-                <label class="field">Stimme<select id="drawer-voice-select" class="input" onchange="localStorage.setItem('b2_selected_voice', this.value)"></select></label>
+                <div id="voice-field"></div>
                 <label class="field">Sprechtempo<select id="drawer-voice-speed" class="input" onchange="localStorage.setItem('b2_voice_speed', this.value)">
                     <option value="0.8">Langsam (0,8)</option><option value="1.0" selected>Normal (1,0)</option><option value="1.2">Schnell (1,2)</option>
                 </select></label>
@@ -475,18 +485,6 @@
             return [];
         }
 
-        let audioUnlocked = false;
-        document.body.addEventListener('click', () => {
-            if (!audioUnlocked && 'speechSynthesis' in window) {
-                const dummy = new SpeechSynthesisUtterance('');
-                dummy.volume = 0;
-                window.speechSynthesis.speak(dummy);
-                audioUnlocked = true;
-            }
-        }, { once: true });
-
-        
-
            function stripHtml(html) {
             if (!html) return "";
             return new DOMParser().parseFromString(html, 'text/html').body.textContent || "";
@@ -772,104 +770,32 @@
             });
         });
 
-        let availableGermanVoices = [];
+        // The voices are in stimme/ (loaded as a module, so it is there once the page has been read).
         let activeSpeakingButton = null;
 
-        function populateVoicesList() {
-            const selectEl = document.getElementById('drawer-voice-select');
-            if (!selectEl) return;
-            selectEl.innerHTML = "<option value=''>Standard-Stimme</option>";
-            
-            let voices = window.speechSynthesis.getVoices();
-            availableGermanVoices = voices.filter(v => v.lang.startsWith('de'));
-            
-            if (availableGermanVoices.length === 0) {
-                window.speechSynthesis.onvoiceschanged = populateVoicesList;
-                return;
-            }
-
-            availableGermanVoices.sort((a, b) => {
-                const getScore = (v) => {
-                    let score = 0; let name = v.name.toLowerCase();
-                    if (name.includes('natural') || name.includes('premium')) score += 100;
-                    if (name.includes('online')) score += 50;
-                    if (name.includes('google')) score += 30; 
-                    if (name.includes('microsoft')) score += 10;
-                    return score;
-                };
-                return getScore(b) - getScore(a) || a.name.localeCompare(b.name);
-            });
-
-            const savedVoice = localStorage.getItem('b2_selected_voice') || '';
-            const savedSpeed = localStorage.getItem('b2_voice_speed') || '1.0';
-
-            const speedDropdown = document.getElementById('drawer-voice-speed');
-            if (speedDropdown) speedDropdown.value = savedSpeed;
-
-            availableGermanVoices.forEach((voice) => {
-                const isSelected = voice.name === savedVoice;
-                const opt = document.createElement('option');
-                opt.value = voice.name;
-                opt.textContent = voice.name.replace("Microsoft ", "").replace(" Desktop", "").replace("Online (Natural)", "");
-                if (isSelected) opt.selected = true;
-                selectEl.appendChild(opt);
-            });
-        }
-
         function playBlockAudio(text, buttonEl) {
-            if (activeSpeakingButton && activeSpeakingButton === buttonEl) {
-                stopBlockAudio();
-                return;
+            const again = activeSpeakingButton === buttonEl;
+            stopBlockAudio();
+            if (again) return;
+
+            activeSpeakingButton = buttonEl;
+            buttonEl.classList.add('waiting');
+            const rate = Number(UI.read('b2_voice_speed', '1.0'));
+            window.Stimme.say(text, { rate, onstart: () => buttonEl.classList.replace('waiting', 'playing') }).then(() => {
+                buttonEl.classList.remove('waiting', 'playing');
+                if (activeSpeakingButton === buttonEl) activeSpeakingButton = null;
+            });
+
+            if (window.Stimme.offered && !window.Stimme.picked() && !UI.read('b2_stimme_hinweis', '')) {
+                localStorage.setItem('b2_stimme_hinweis', '1');
+                showToast('Natürlichere Stimmen findest du unter „Mehr“.');
             }
-
-            window.speechSynthesis.cancel();
-            
-            if (activeSpeakingButton) {
-                activeSpeakingButton.classList.remove('playing');
-            }
-            
-            const speed = parseFloat(localStorage.getItem('b2_voice_speed')) || 1.0;
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'de-DE';
-            utterance.rate = speed;
-
-            const savedVoiceName = localStorage.getItem('b2_selected_voice');
-            let voiceObj = availableGermanVoices.find(v => v.name === savedVoiceName);
-            
-            if (!voiceObj && availableGermanVoices.length > 0) {
-                voiceObj = availableGermanVoices[0];
-            }
-            if (voiceObj) utterance.voice = voiceObj;
-
-            window.currentUtterance = utterance;
-
-            if (buttonEl) {
-                buttonEl.classList.add('playing');
-                activeSpeakingButton = buttonEl;
-            }
-
-            utterance.onend = () => {
-                if (activeSpeakingButton) activeSpeakingButton.classList.remove('playing');
-                activeSpeakingButton = null;
-                window.currentUtterance = null;
-            };
-
-            utterance.onerror = (e) => {
-                console.warn("TTS Aborted:", e);
-                if (activeSpeakingButton) activeSpeakingButton.classList.remove('playing');
-                activeSpeakingButton = null;
-                window.currentUtterance = null;
-            };
-            
-            window.speechSynthesis.speak(utterance);
         }
 
         function stopBlockAudio() {
-            window.speechSynthesis.cancel();
-            if (activeSpeakingButton) {
-                activeSpeakingButton.classList.remove('playing');
-                activeSpeakingButton = null;
-            }
+            activeSpeakingButton?.classList.remove('waiting', 'playing');
+            activeSpeakingButton = null;
+            window.Stimme?.stop();
         }
 
         let currentThemeSetting = localStorage.getItem('b2_theme_setting') || 'system';
@@ -888,12 +814,6 @@
         
 
         applyThemeSetting();
-
-        // Dynamically load the high-quality voices when the app starts
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.onvoiceschanged = populateVoicesList;
-            setTimeout(populateVoicesList, 500); 
-        }
 
         function applyTextScale() {
             UI.applyDisplay();
@@ -1008,7 +928,6 @@
             if (activeTab in TOPIC_TABS) renderActiveTopic();
             if (activeTab === 'redemittel') renderRedemittel();
             if (activeTab === 'grammar') renderGrammar();
-            if (activeTab === 'settings') populateVoicesList();
         }
 
         function openTopic(index) {
