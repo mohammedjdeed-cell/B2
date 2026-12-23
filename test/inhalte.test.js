@@ -30,3 +30,16 @@ test('an untouched old copy gives way to the corrected text, a real edit stays',
   overlaySaved(list, { id: 53, content: 'Eigenes Thema' });
   assert.equal(list.length, 2);
 });
+
+test('an untouched copy of a shorter argument list gets the added arguments', () => {
+  const before = [{ id: 1, pro_de: ['Eins.', 'Zwei.'], contra_de: ['Drei.'] }];
+  const after = [{ id: 1, pro_de: ['Eins.', 'Zwei.', 'Neu.'], contra_de: ['Drei.'] }];
+  const grown = script.grownLists(before, after);
+  assert.deepEqual(grown, ['Eins.Zwei.']);
+  set(grown.map(script.textHash));
+  const list = plain(after);
+  overlaySaved(list, { id: 1, pro_de: ['<b>Eins.</b>', 'Zwei.'], contra_de: ['Drei.'] });
+  assert.deepEqual(plain(list), after);
+  overlaySaved(list, { id: 1, pro_de: ['Zwei.'] });
+  assert.deepEqual(plain(list[0].pro_de), ['Zwei.'], 'deleting an argument is still an edit');
+});

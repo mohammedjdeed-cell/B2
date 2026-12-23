@@ -14,7 +14,7 @@ test('content is complete', () => {
   assert.equal(t2.length, 52);
   for (const t of t2) {
     assert.ok(t.text.length > 500, `text ${t.id}`);
-    assert.ok(t.pro.length >= 3 && t.contra.length >= 3);
+    assert.ok(t.pro.length >= 4 && t.contra.length >= 4);
   }
   for (const t of vorlagen) assert.equal(t.title_de, disk.find((d) => d.id === t.id).title);
   for (const t of t3) assert.equal(t.partner.length, 6, t.id);
