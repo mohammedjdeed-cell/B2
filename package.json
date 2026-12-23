@@ -8,8 +8,7 @@
   },
   "scripts": {
     "start": "node dev-server.js",
-    "test": "node --test \"test/*.test.js\"",
-    "css": "npx --yes tailwindcss@3 -i scripts/tailwind.css -o tailwind.css --minify"
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0"

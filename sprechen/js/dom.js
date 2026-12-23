@@ -12,4 +12,10 @@ export function h(sel, props, ...kids) {
   el.append(...kids.flat(9).filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 }
+const { UI } = window; // ui/ui.js, loaded in the head
+export function icon(name, cls) {
+  const t = document.createElement('template');
+  t.innerHTML = UI.icon(name, cls);
+  return t.content.firstChild;
+}
 export const mmss = (s) => `${s < 0 ? '+' : ''}${Math.floor(Math.abs(s) / 60)}:${String(Math.abs(s) % 60).padStart(2, '0')}`;

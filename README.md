@@ -3,6 +3,7 @@
 Practice app for the oral exam telc Deutsch B2. Static page plus three small functions for the optional AI partner.
 
 - `index.html`: the 52 Teil 2 topics (text, arguments, model dialogue), Redemittel, grammar, vocabulary.
+- `ui/`: the look and navigation both parts share (colours, type, buttons, rows, icons). `app.css` and `sprechen/app.css` hold only what one part needs.
 - `sprechen/`: speaking practice for Teil 1, 2 and 3 with preparation time, partner, recording and review.
 - `api/`, `lib/`: the AI partner (Vercel functions).
 
@@ -16,8 +17,6 @@ Practice app for the oral exam telc Deutsch B2. Static page plus three small fun
 | `sprechen/data/teil1.json`, `teil3.json` | Tasks for Teil 1 and 3. |
 
 After changing `template.json` or `diskussionen.json`, commit, then run `node scripts/alte-inhalte.mjs HEAD~1` and commit `alte-inhalte.json`. Without this, learners who have edited anything keep seeing their saved copy of the old text.
-
-After using new Tailwind classes in `index.html`, run `npm run css`.
 
 ## Run and test
 

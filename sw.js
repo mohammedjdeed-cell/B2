@@ -1,8 +1,8 @@
 // Works offline: every file of the app is stored on install, then refreshed from the network on each visit.
 // Same-origin files are network-first, so an update is live at once and no version number has to be raised.
-const CACHE = 'b2-trainer-v2';
+const CACHE = 'b2-trainer-v3';
 const ASSETS = [
-  './', './index.html', './tailwind.css', './manifest.json', './icon-192.png', './icon-512.png',
+  './', './index.html', './app.css', './ui/ui.css', './ui/ui.js', './manifest.json', './icon-192.png', './icon-512.png',
   './template.json', './diskussionen.json', './Grammatik.json', './alte-inhalte.json',
   './sprechen/', './sprechen/index.html', './sprechen/app.css',
   './sprechen/js/app.js', './sprechen/js/dom.js', './sprechen/js/store.js', './sprechen/js/speech.js',
