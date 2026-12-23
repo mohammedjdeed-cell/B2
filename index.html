@@ -10,6 +10,7 @@
     <link rel="apple-touch-icon" href="./icon-512.png">
     <link rel="manifest" href="manifest.json">
     <script src="./ui/ui.js"></script>
+    <script src="./ui/i18n.js"></script>
     <link rel="stylesheet" href="./ui/ui.css">
     <link rel="stylesheet" href="./app.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -65,7 +66,7 @@
             </details>
         </div>
         <div id="topic-kicker" class="kicker"></div>
-        <h1 id="active-topic-title-de" class="topic-title" tabindex="-1"></h1>
+        <h1 id="active-topic-title-de" lang="de" class="topic-title" tabindex="-1"></h1>
         <div class="topic-actions">
             <a id="speak-link" class="btn primary" data-icon="mic">Sprechen üben</a>
             <button id="learned-toggle" class="btn" aria-pressed="false"></button>
@@ -101,6 +102,13 @@
         <div class="page-head"><div><h1>Mehr</h1><p>Darstellung, Stimme, Daten und Konto</p></div></div>
         <h2 class="label">Darstellung</h2>
         <div class="panel set">
+            <div class="field">Sprache der App
+                <div class="seg" role="group" aria-label="Sprache der App">
+                    <button id="lang-de" onclick="UI.setLang('de')" lang="de">Deutsch</button>
+                    <button id="lang-en" onclick="UI.setLang('en')" lang="en">English</button>
+                    <button id="lang-ar" onclick="UI.setLang('ar')" lang="ar">العربية</button>
+                </div>
+            </div>
             <div class="field">Farben
                 <div class="seg" role="group" aria-label="Farben">
                     <button id="theme-light-btn" onclick="setThemePreference('light')">Hell</button>
@@ -897,6 +905,7 @@
 
         function applyTextScale() {
             UI.applyDisplay();
+            ['de', 'en', 'ar'].forEach(lang => press(`lang-${lang}`, lang === UI.lang));
             ['80', '100', '125'].forEach(scale => press(`scale-${scale}`, scale + '%' === textScale));
         }
 
@@ -942,7 +951,7 @@
             if (cheatView === 'redemittel') {
                 content.innerHTML = Object.entries(REDEMITTEL_DATA || {}).map(([cat, phrases]) => `
                     <div class="group"><h3 class="label">${cat}</h3><div class="rows">${phrases.map(p => `
-                        <div class="mini"><div class="de">${p.de}</div><div class="meta" lang="en">${p.en}</div></div>`).join('')}</div></div>`).join('');
+                        <div class="mini"><div class="de" lang="de">${p.de}</div><div class="meta" lang="en">${p.en}</div></div>`).join('')}</div></div>`).join('');
                 return;
             }
 
@@ -1560,7 +1569,7 @@
                 return await verifyUserPassword(pwd);
             } else {
                 const confirmPhrase = prompt(`${message}\n\nBitte geben Sie "LÖSCHEN" zur Bestätigung ein:`);
-                return confirmPhrase === "LÖSCHEN";
+                return ["LÖSCHEN", UI.t("LÖSCHEN")].includes(confirmPhrase?.trim());
             }
         }
 
@@ -2587,7 +2596,7 @@ function applySelectionFormat(type, value) {
                 <section class="panel block">
                     <header><h2>Text zum Thema</h2>${actions(key, text)}</header>
                     ${textField(topic.id, key, text, { cls: 'reading' })}
-                    ${topic.hinweis ? `<p class="note"><strong>Hinweis:</strong> ${topic.hinweis}</p>` : ''}
+                    ${topic.hinweis ? `<p class="note"><strong>Hinweis:</strong> <span lang="de">${topic.hinweis}</span></p>` : ''}
                     ${translationBox(key)}
                 </section>`;
         }
@@ -2751,10 +2760,10 @@ function applySelectionFormat(type, value) {
                         const key = `grammatik_${i}`;
                         return `
                             <details class="rule">
-                                <summary><span class="lvl">${item.level}</span><span class="txt"><b>${item.title}</b><span class="meta">${item.category}</span></span>${UI.icon('chevron-down', 'chev')}</summary>
+                                <summary><span class="lvl">${item.level}</span><span class="txt"><b lang="de">${item.title}</b><span class="meta">${item.category}</span></span>${UI.icon('chevron-down', 'chev')}</summary>
                                 <div class="body">
-                                    <p>${item.description}</p>
-                                    <div class="edit-row"><button class="btn quiet" style="margin-left:-1rem" onclick="toggleTranslation(event, '${key}', '${safeEncodeForAttr(stripHtml(`${item.title}. ${item.description}`))}')">${UI.icon('languages')}Übersetzen</button></div>
+                                    <p lang="de">${item.description}</p>
+                                    <div class="edit-row"><button class="btn quiet" style="margin-inline-start:-1rem" onclick="toggleTranslation(event, '${key}', '${safeEncodeForAttr(stripHtml(`${item.title}. ${item.description}`))}')">${UI.icon('languages')}Übersetzen</button></div>
                                     <div id="trans-container-${key}" class="trans hidden"></div>
                                     <ul class="examples">${item.examples.map(ex => `<li><span class="de" lang="de">${ex}</span>${audioButton(ex)}</li>`).join('')}</ul>
                                 </div>
@@ -3551,7 +3560,7 @@ async function repairAllVocabImmediately() {
             if (isSwipeHorizontal) {
                 const allowedTabs = ['template', 'classic', 'diskussion', 'wortschatz'];
                 if (allowedTabs.includes(activeTab)) {
-                    if (deltaX > 0) navigateTopicStep(-1);
+                    if ((deltaX > 0) === (document.dir !== 'rtl')) navigateTopicStep(-1);
                     else navigateTopicStep(1);
                 }
             }

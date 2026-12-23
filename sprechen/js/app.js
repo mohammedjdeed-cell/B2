@@ -76,7 +76,7 @@ function home() {
     h('div.rows', [1, 2, 3].map((n) => row(`#/start/${n}`, TEILE[n].symbol, `Teil ${n}: ${TEILE[n].name}`, TEILE[n].kurz))),
     h('div.group', h('h2.label', 'Hilfen'), h('div.rows', row('#/redemittel', 'message-square-quote', 'Redemittel zum Anhören', 'Für alle drei Teile, mit Übersetzung'), row('#/einstellungen', 'settings', 'Einstellungen', 'Stimme, Übersetzung, KI-Partner'))),
     verlauf.length > 0 && h('div.group', h('h2.label', 'Letzte Übungen'), h('ul.rows.log', verlauf.slice(0, 8).map((v) => h('li',
-      h('span', v.titel), h('span.meta', `${new Date(v.zeit).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })} · ${v.info}`))))),
+      h('span', v.titel), h('span.meta', `${new Date(v.zeit).toLocaleDateString({ de: 'de-DE', en: 'en-GB', ar: 'ar-u-nu-latn' }[UI.lang], { day: 'numeric', month: 'short' })} · ${v.info}`))))),
   );
 }
 
@@ -131,10 +131,10 @@ function setup(what, wunsch) {
 // ---------- Task sheet ----------
 function sheet(teil, { withText = true } = {}) {
   const t = taskOf(teil);
-  if (teil === 1) return h('div.panel.task', h('h3', t.titel), h('ul', t.leitfragen.map((f) => h('li', f))));
-  if (teil === 3) return h('div.panel.task', h('h3', t.titel), h('p', t.situation), h('ul', t.punkte.map((p) => h('li', p))));
-  return h('div.panel.task', h('h3', t.titel), withText && t.text.split(/\n+/).map((p) => h('p', p)), t.hinweis && h('p.meta', t.hinweis),
-    S.partner !== 'freund' && h('p.role', `Deine Position: eher ${S.haltung === 'pro' ? 'dafür' : 'dagegen'}`));
+  if (teil === 1) return h('div.panel.task', { lang: 'de' }, h('h3', t.titel), h('ul', t.leitfragen.map((f) => h('li', f))));
+  if (teil === 3) return h('div.panel.task', { lang: 'de' }, h('h3', t.titel), h('p', t.situation), h('ul', t.punkte.map((p) => h('li', p))));
+  return h('div.panel.task', { lang: 'de' }, h('h3', t.titel), withText && t.text.split(/\n+/).map((p) => h('p', p)), t.hinweis && h('p.meta', t.hinweis),
+    S.partner !== 'freund' && h('p.role', { lang: UI.lang }, `Deine Position: eher ${S.haltung === 'pro' ? 'dafür' : 'dagegen'}`));
 }
 
 // ---------- Preparation ----------
@@ -144,14 +144,14 @@ function prep() {
   const time = h('span.time', '');
   const block = (teil) => {
     const hint = h('p.meta', 'Nur Stichworte. Ganze Sätze hindern dich am freien Sprechen.');
-    const area = h('textarea.input', { rows: 5, 'aria-label': `Notizen zu Teil ${teil}`, placeholder: 'Stichworte', value: S.notizen[teil] ?? '', oninput: (e) => {
+    const area = h('textarea.input', { rows: 5, dir: 'auto', 'aria-label': `Notizen zu Teil ${teil}`, placeholder: 'Stichworte', value: S.notizen[teil] ?? '', oninput: (e) => {
       S.notizen[teil] = e.target.value;
       hint.classList.toggle('warn', e.target.value.split('\n').some((l) => l.trim().split(/\s+/).length > 8));
     } });
     const blatt = h('div', sheet(teil));
     return h('section.prep', h('h2', h('span.n', String(teil)), TEILE[teil].name),
       teil === 1 && S.exam && h('label.field', 'Dein Thema', h('select.input', { onchange: (e) => { S.aufgaben[1] = e.target.value; blatt.replaceChildren(sheet(1)); } },
-        data[1].map((t) => h('option', { value: t.id, selected: t.id === S.aufgaben[1] }, t.titel)))),
+        data[1].map((t) => h('option', { lang: 'de', value: t.id, selected: t.id === S.aufgaben[1] }, t.titel)))),
       blatt, area, hint, !S.exam && phraseBox(teil));
   };
   const begin = () => { S.phase = 'speak'; session(); };
@@ -185,7 +185,7 @@ function speakHeader(teil, onEnd) {
   const last = S.pos === S.teile.length - 1;
   const head = h('header.bar', h('h1', { tabIndex: -1 }, `Teil ${teil}`), time, button(last ? 'Beenden' : `Weiter zu Teil ${S.teile[S.pos + 1]}`, onEnd));
   const notes = S.notizen[teil]?.trim();
-  const aid = h('details.aid', h('summary', 'Aufgabe und Notizen'), sheet(teil), notes && h('pre.notes', notes));
+  const aid = h('details.aid', h('summary', 'Aufgabe und Notizen'), sheet(teil), notes && h('pre.notes', { dir: 'auto' }, notes));
   return { head, aid, seconds };
 }
 
@@ -200,16 +200,16 @@ function speakSolo(teil) {
   let done = false;
 
   const log = h('div.log-chat', { role: 'log', 'aria-live': 'polite' });
-  const live = h('textarea.input', { rows: 3, placeholder: speech.canRecognise ? 'Sprich, oder tippe hier' : 'Tippe hier, was du sagst', 'aria-label': 'Deine Antwort' });
+  const live = h('textarea.input', { rows: 3, dir: 'auto', placeholder: speech.canRecognise ? 'Sprich, oder tippe hier' : 'Tippe hier, was du sagst', 'aria-label': 'Deine Antwort' });
   const status = h('p.status', { role: 'status' }, '');
-  const talk = button([icon('mic'), 'Sprechen'], toggle, 'primary.talk');
+  const talk = button([icon('mic'), 'Jetzt sprechen'], toggle, 'primary.talk');
   const send = button('Senden', () => submit(live.value));
   const aloud = lines && !speech.canRecognise && button('Ich habe laut geantwortet', () => submit('', true));
 
   const { head, aid, seconds } = speakHeader(teil, async () => { await end(); nextPart(); });
 
   function bubble(wer, text) {
-    const el = h(wer === 'ich' ? 'div.bubble.right' : 'div.bubble', h('span.who', wer === 'ich' ? 'Du' : 'Partner'), h('p', text));
+    const el = h(wer === 'ich' ? 'div.bubble.right' : 'div.bubble', h('span.who', wer === 'ich' ? 'Du' : 'Partner'), h('p', { lang: text.startsWith('(') ? UI.lang : 'de' }, text));
     log.append(el);
     el.scrollIntoView({ block: 'nearest' });
   }
@@ -261,7 +261,7 @@ function speakSolo(teil) {
     });
   }
   function setTalking(on) {
-    talk.replaceChildren(icon(on ? 'circle-stop' : 'mic'), on ? 'Fertig' : 'Sprechen');
+    talk.replaceChildren(icon(on ? 'circle-stop' : 'mic'), on ? 'Fertig' : 'Jetzt sprechen');
     talk.classList.toggle('on', on);
     talk.disabled = false;
     send.disabled = live.readOnly = on;
@@ -345,7 +345,7 @@ function finish() {
 function result() {
   show(title('Rückblick', '#/'), S.teile.map((teil) => {
     const g = S.gespraech[teil];
-    return h('section.result', h('h2', h('span.n', String(teil)), taskOf(teil).titel), g.paar ? pairResult(g) : soloResult(teil, g), checklist(teil), teil === 2 && examples());
+    return h('section.result', h('h2', h('span.n', String(teil)), h('span', { lang: 'de' }, taskOf(teil).titel)), g.paar ? pairResult(g) : soloResult(teil, g), checklist(teil), teil === 2 && examples());
   }), h('div.sticky', button('Fertig', () => { S = null; go('#/'); }, 'primary.big'), !S.exam && button('Gleiches Thema noch einmal', () => {
     Object.assign(S, { pos: 0, phase: 'speak', gespraech: {} }); session();
   }, 'quiet')));
@@ -371,7 +371,7 @@ function soloResult(teil, g) {
     s.konnektoren.length > 0 && h('p.meta', `Konnektoren: ${s.konnektoren.join(', ')}`),
     s.fehlend.length > 0 && h('details.phrases', h('summary', 'Das kam noch nicht vor'), s.fehlend.map((r) => h('div', h('h4', r.titel), h('ul', r.saetze.slice(0, 2).map((x) => phrase(x, lang)))))),
     S.partner === 'ki' && aiFeedback(teil, g),
-    h('details.aid', h('summary', 'Gespräch nachlesen'), g.verlauf.map((z) => h(z.wer === 'ich' ? 'div.bubble.right' : 'div.bubble', h('span.who', z.wer === 'ich' ? 'Du' : 'Partner'), h('p', z.text || '(laut gesprochen)')))),
+    h('details.aid', h('summary', 'Gespräch nachlesen'), g.verlauf.map((z) => h(z.wer === 'ich' ? 'div.bubble.right' : 'div.bubble', h('span.who', z.wer === 'ich' ? 'Du' : 'Partner'), h('p', { lang: z.text ? 'de' : UI.lang }, z.text || '(laut gesprochen)')))),
   ];
 }
 
@@ -401,9 +401,9 @@ const checklist = (teil) => h('fieldset.check', h('legend', S.partner === 'freun
 function examples() {
   const t = taskOf(2);
   return h('details.aid', h('summary', 'Argumente und Beispieldialog'),
-    h('h4', 'Dafür'), h('ul', t.pro.map((x) => h('li', x))), h('h4', 'Dagegen'), h('ul', t.contra.map((x) => h('li', x))),
-    h('h4', 'Mögliche Lösung'), h('p', t.schluss), h('h4', 'Beispieldialog'),
-    t.dialog.map((d, i) => h(d.rolle === 'A' ? 'div.bubble' : 'div.bubble.right', h('span.who', `${d.rolle} · ${i + 1}. ${d.schritt}`), h('p', d.de))));
+    h('h4', 'Dafür'), h('ul', { lang: 'de' }, t.pro.map((x) => h('li', x))), h('h4', 'Dagegen'), h('ul', { lang: 'de' }, t.contra.map((x) => h('li', x))),
+    h('h4', 'Mögliche Lösung'), h('p', { lang: 'de' }, t.schluss), h('h4', 'Beispieldialog'),
+    t.dialog.map((d, i) => h(d.rolle === 'A' ? 'div.bubble' : 'div.bubble.right', h('span.who', `${d.rolle} · ${i + 1}. ${d.schritt}`), h('p', { lang: 'de' }, d.de))));
 }
 
 function session() {
@@ -429,6 +429,7 @@ function settings() {
   const field = (label, el, note) => h('label.field', label, el, note && h('span.meta', note));
   const select = (key, options, after) => h('select.input', { onchange: (e) => { store.set(key, typeof store.get(key) === 'number' ? Number(e.target.value) : e.target.value); after?.(); } }, options.map(([v, l]) => h('option', { value: v, selected: String(store.get(key)) === String(v) }, l)));
   show(title('Einstellungen', '#/'), h('div.panel.pad.set',
+    field('Sprache der App', h('select.input', { onchange: (e) => UI.setLang(e.target.value) }, [['de', 'Deutsch'], ['en', 'English'], ['ar', 'العربية']].map(([v, l]) => h('option', { value: v, lang: v, selected: UI.lang === v }, l)))),
     field('Übersetzung der Redemittel', select('hilfe', [['en', 'English'], ['ar', 'العربية'], ['aus', 'Keine, nur Deutsch']])),
     field('Darstellung', h('select.input', { onchange: (e) => { try { localStorage.setItem(THEME_KEY, e.target.value); } catch { /* storage unavailable */ } UI.applyDisplay(); } },
       [['system', 'Wie das Gerät'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => h('option', { value: v, selected: UI.read(THEME_KEY, 'system') === v }, l)))),

@@ -3,7 +3,7 @@
 Practice app for the oral exam telc Deutsch B2. Static page plus three small functions for the optional AI partner.
 
 - `index.html`: the 52 Teil 2 topics (text, arguments, model dialogue), Redemittel, grammar, vocabulary.
-- `ui/`: the look and navigation both parts share (colours, type, buttons, rows, icons). `app.css` and `sprechen/app.css` hold only what one part needs.
+- `ui/`: the look and navigation both parts share (colours, type, buttons, rows, icons). `ui/i18n.js` holds the interface in English and Arabic: write the German text in the code and add a line there. `app.css` and `sprechen/app.css` hold only what one part needs.
 - `sprechen/`: speaking practice for Teil 1, 2 and 3 with preparation time, partner, recording and review.
 - `api/`, `lib/`: the AI partner (Vercel functions).
 

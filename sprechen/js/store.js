@@ -1,5 +1,5 @@
 const KEY = 'b2sprechen';
-const DEFAULTS = { hilfe: 'en', stimme: '', tempo: 0.95, vorlesen: true, code: '', verlauf: [], geuebt: [] };
+const DEFAULTS = { hilfe: globalThis.UI?.lang === 'ar' ? 'ar' : 'en', stimme: '', tempo: 0.95, vorlesen: true, code: '', verlauf: [], geuebt: [] };
 let data = { ...DEFAULTS };
 try { data = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { /* private mode or damaged data: start fresh */ }
 
