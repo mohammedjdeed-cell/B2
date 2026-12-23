@@ -1,0 +1,17 @@
+{
+  "name": "b2-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node dev-server.js",
+    "test": "node --test \"test/*.test.js\"",
+    "css": "npx --yes tailwindcss@3 -i scripts/tailwind.css -o tailwind.css --minify"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "framework": null,
+  "buildCommand": "",
+  "outputDirectory": ".",
+  "functions": {
+    "api/*.js": { "maxDuration": 60, "includeFiles": "{diskussionen.json,template.json,sprechen/data/*.json,sprechen/js/teil2.js,lib/*.js}" }
+  },
+  "headers": [
+    { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

@@ -213,7 +213,7 @@
     "level": "A2",
     "category": "Adjektive",
     "title": "Schwache Adjektivdeklination",
-    "description": "Nach einem bestimmten Artikel erhält das Adjektiv im Nominativ Singular die Endung -e, im Dativ, Genitiv und Plural immer die Endung -en.",
+    "description": "Nach einem bestimmten Artikel erhält das Adjektiv im Nominativ Singular die Endung -e, im Dativ, Genitiv und Plural immer die Endung -en. Im Akkusativ hat nur das Maskulinum -en (den grünen Salat).",
     "examples": [
       "Der <strong>grüne</strong> Salat schmeckt hervorragend.",
       "Bei dem <strong>kalten</strong> Wetter bleibe ich lieber zu Hause."
@@ -223,7 +223,7 @@
     "level": "A2",
     "category": "Satzbau",
     "title": "Nebensätze mit dass",
-    "description": "Sätze mit der Konjunktion 'dass' sind Objektsätze, die nach Verben des Wissens, Meinens oder Sagens stehen. Das Verb steht am Ende.",
+    "description": "Sätze mit der Konjunktion 'dass' stehen meist nach Verben des Wissens, Meinens oder Sagens oder nach Ausdrücken wie 'Es ist wichtig'. Das Verb steht am Ende.",
     "examples": [
       "Ich glaube, <strong>dass er morgen kommt</strong>.",
       "Es ist wichtig, <strong>dass du pünktlich bist</strong>."
@@ -458,12 +458,12 @@
       "Du <strong>brauchst</strong> heute nicht zu <strong>arbeiten</strong>.",
       "Ich <strong>brauche</strong> ihm nicht zu <strong>helfen</strong>."
     ]
- },
+  },
   {
     "level": "B1",
     "category": "Satzbau",
     "title": "Infinitivsätze mit zu",
-    "description": "Infinitivsätze mit 'zu' verkürzen Sätze ohne eigenes Subjekt und hängen oft von bestimmten Nomen, Adjektiven oder Verben ab[[1](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFcLHPp6ZBoW3XwfY927UT0sNtaqQ_W3drfReKQ8u7eOA-NG7T7iczHkNrRY89OTa13rHDqVOTdi2bkSw0Th5OzQEdHnFJOnvBYYL-WRrxl_PNyqeAy)].",
+    "description": "Infinitivsätze mit 'zu' verkürzen Sätze ohne eigenes Subjekt und hängen oft von bestimmten Nomen, Adjektiven oder Verben ab.",
     "examples": [
       "Ich habe keine Lust, heute <strong>zu kochen</strong>.",
       "Es ist unmöglich, alles an einem Tag <strong>zu lernen</strong>."
@@ -473,7 +473,7 @@
     "level": "B1",
     "category": "Verben",
     "title": "Das Verb lassen in verschiedenen Funktionen",
-    "description": "Das Verb 'lassen' wird als Vollverb (etwas zurücklassen) oder als Modalverb-ähnliches Verb (etwas erlauben oder veranlassen) verwendet[[1](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFcLHPp6ZBoW3XwfY927UT0sNtaqQ_W3drfReKQ8u7eOA-NG7T7iczHkNrRY89OTa13rHDqVOTdi2bkSw0Th5OzQEdHnFJOnvBYYL-WRrxl_PNyqeAy)][[2](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFCco8yseQ5YebO5ReF4hBnGGtDMCaKLzASNI2AOK4fTqoyfAaUXaMJVLippGZFtRRzLKXpKsoJmA8ACLYm7Mur0mNygmn4b4Ek4RgUD_40yVRiyAqJIymHO8vYaqPXtpHftVbUD2-gIMlL4fYj)].",
+    "description": "Das Verb 'lassen' wird als Vollverb (etwas zurücklassen) oder als Modalverb-ähnliches Verb (etwas erlauben oder veranlassen) verwendet.",
     "examples": [
       "Ich <strong>lasse</strong> mein Auto in der Werkstatt <strong>reparieren</strong>.",
       "Meine Eltern <strong>lassen</strong> mich heute nicht im Park <strong>spielen</strong>."
@@ -483,7 +483,7 @@
     "level": "B1",
     "category": "Verben",
     "title": "Das Zustandspassiv im Präsens",
-    "description": "Im Gegensatz zum Vorgangspassiv drückt das Zustandspassiv den abgeschlossenen Zustand einer Handlung mit 'sein + Partizip II' aus[[2](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFCco8yseQ5YebO5ReF4hBnGGtDMCaKLzASNI2AOK4fTqoyfAaUXaMJVLippGZFtRRzLKXpKsoJmA8ACLYm7Mur0mNygmn4b4Ek4RgUD_40yVRiyAqJIymHO8vYaqPXtpHftVbUD2-gIMlL4fYj)][[3](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQEdntZbXUgzObFHR0TzO1A-GLS0_RdGXg0mrsDiq-jWmcAob6IfYf_s1oPyiCfdmuirSOVQdFzE5Fa-18TIKyGdUpKkL-sRB4L7fX98JUg3icyFYfHXBE8twbAgDrdeoCHD1nuHTaeDxnIm)].",
+    "description": "Im Gegensatz zum Vorgangspassiv drückt das Zustandspassiv den abgeschlossenen Zustand einer Handlung mit 'sein + Partizip II' aus.",
     "examples": [
       "Das Geschäft <strong>ist</strong> am Sonntag <strong>geschlossen</strong>.",
       "Das Problem <strong>ist</strong> bereits <strong>gelöst</strong>."
@@ -493,7 +493,7 @@
     "level": "B1",
     "category": "Satzbau",
     "title": "Konsekutivsätze mit sodass",
-    "description": "Konsekutivsätze drücken eine Folge oder ein Ergebnis einer Handlung aus[[4](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQHzV0EeOu_3aFWa5tx85ymWQzvRA2Mo5nmwuM09maSNLYpcxvpLsF_L7lhadPYY4NoM_Yvxjd_LWJU11n6fkCEGbIFeMsm7aeUNUco5wN_lKAST3kUze0xqmwPzu8M71ceEs-pslAr3SNI1)].",
+    "description": "Konsekutivsätze drücken eine Folge oder ein Ergebnis einer Handlung aus.",
     "examples": [
       "Es regnete in Strömen, <strong>sodass wir zu Hause bleiben mussten</strong>.",
       "Er sprach <strong>so</strong> leise, <strong>dass ihn niemand verstehen konnte</strong>."
@@ -503,7 +503,7 @@
     "level": "Satzbau",
     "category": "B1",
     "title": "Modalpartikeln in der gesprochenen Sprache",
-    "description": "Modalpartikeln (ja, doch, mal, denn) verändern die Stimmung oder Absicht einer Aussage, ohne die grammatische Struktur zu beeinflussen[[5](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQGFeA60p5yNJllHZI7fb-B79lIDsAVq1YL49KWtHXfX9TOOPRBW_KYgVp0c2HX-fCHw_Uvzx9tTatJGL7s15pxIOd8J-kgWumhw9_ZGRVexIFJRYDjqFN4jHDh-9J67Vd0TRhMl69Io_mg%3D)].",
+    "description": "Modalpartikeln (ja, doch, mal, denn) verändern die Stimmung oder Absicht einer Aussage, ohne die grammatische Struktur zu beeinflussen.",
     "examples": [
       "Komm <strong>mal</strong> bitte her!",
       "Das hast du <strong>ja</strong> wirklich gut gemacht!"
@@ -513,7 +513,7 @@
     "level": "B2",
     "category": "Verben",
     "title": "Konjunktiv I für die indirekte Rede",
-    "description": "Der Konjunktiv I wird vor allem in der Schriftsprache und im Journalismus verwendet, um Aussagen anderer neutral wiederzugeben[[4](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQHzV0EeOu_3aFWa5tx85ymWQzvRA2Mo5nmwuM09maSNLYpcxvpLsF_L7lhadPYY4NoM_Yvxjd_LWJU11n6fkCEGbIFeMsm7aeUNUco5wN_lKAST3kUze0xqmwPzu8M71ceEs-pslAr3SNI1)].",
+    "description": "Der Konjunktiv I wird vor allem in der Schriftsprache und im Journalismus verwendet, um Aussagen anderer neutral wiederzugeben.",
     "examples": [
       "Der Bundeskanzler sagte, er <strong>reise</strong> morgen nach Paris.",
       "Sie behauptet, sie <strong>habe</strong> kein Geld bei sich."
@@ -523,7 +523,7 @@
     "level": "B2",
     "category": "Adjektive",
     "title": "Partizip I als attributives Adjektiv",
-    "description": "Das Partizip I (Infinitiv + -d) beschreibt eine aktive, gleichzeitig stattfindende Handlung und wird wie ein normales Adjektiv dekliniert[[6](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQE7-dhEAUCWS6Gn48VDUuolrGkoZuu4gPdoM8Hm4h0v2CjwyIZIDI3ABY1g-cQ2Aonj6ENaHj008DhWn9sw6dhM7CWAP47dkk6qHfEA5cvIz0JRDHQtTsQp5hZM3_t3tID-LNVjbndOlR6chzxpe80g9H4Vxt0XyIDNeKMb-LkCowGNUoQXHZ8jPxFynUC0_F_b0VevvEV8C656aWqL)][[7](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFMfUEzBnkmCY44GfUd8NUIJ-eiVsAGlaqWJux5jhW_VI_5aGMqnTFZo-S7RIYWbDwmF7OrMry5Vudo71aKC3QU9aGH26F9LPzVS5at4suyBT8AstpxOOxIEZXhfi2fz5Bpz3rPF2cri-38vDx38n589AU%3D)].",
+    "description": "Das Partizip I (Infinitiv + -d) beschreibt eine aktive, gleichzeitig stattfindende Handlung und wird wie ein normales Adjektiv dekliniert.",
     "examples": [
       "Das <strong>weinende</strong> Kind sucht seine Mutter.",
       "In der Ecke steht eine <strong>singende</strong> Gruppe von Studenten."
@@ -533,7 +533,7 @@
     "level": "B2",
     "category": "Adjektive",
     "title": "Partizip II als attributives Adjektiv",
-    "description": "Das Partizip II drückt eine passive oder abgeschlossene Handlung aus und wird attributiv dekliniert vor einem Nomen platziert[[6](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQE7-dhEAUCWS6Gn48VDUuolrGkoZuu4gPdoM8Hm4h0v2CjwyIZIDI3ABY1g-cQ2Aonj6ENaHj008DhWn9sw6dhM7CWAP47dkk6qHfEA5cvIz0JRDHQtTsQp5hZM3_t3tID-LNVjbndOlR6chzxpe80g9H4Vxt0XyIDNeKMb-LkCowGNUoQXHZ8jPxFynUC0_F_b0VevvEV8C656aWqL)][[7](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFMfUEzBnkmCY44GfUd8NUIJ-eiVsAGlaqWJux5jhW_VI_5aGMqnTFZo-S7RIYWbDwmF7OrMry5Vudo71aKC3QU9aGH26F9LPzVS5at4suyBT8AstpxOOxIEZXhfi2fz5Bpz3rPF2cri-38vDx38n589AU%3D)].",
+    "description": "Das Partizip II drückt eine passive oder abgeschlossene Handlung aus und wird attributiv dekliniert vor einem Nomen platziert.",
     "examples": [
       "Das <strong>gelesene</strong> Buch liegt auf dem Tisch.",
       "Der vom Koch <strong>zubereitete</strong> Fisch schmeckt köstlich."
@@ -543,7 +543,7 @@
     "level": "B2",
     "category": "Satzbau",
     "title": "Je... desto-Konstruktion",
-    "description": "Dieser proportionale Konnektor verbindet zwei komparative Adjektive, wobei 'je' den Nebensatz einleitet und 'desto' den Hauptsatz einleitet[[7](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFMfUEzBnkmCY44GfUd8NUIJ-eiVsAGlaqWJux5jhW_VI_5aGMqnTFZo-S7RIYWbDwmF7OrMry5Vudo71aKC3QU9aGH26F9LPzVS5at4suyBT8AstpxOOxIEZXhfi2fz5Bpz3rPF2cri-38vDx38n589AU%3D)].",
+    "description": "Dieser proportionale Konnektor verbindet zwei komparative Adjektive, wobei 'je' den Nebensatz einleitet und 'desto' den Hauptsatz einleitet.",
     "examples": [
       "<strong>Je mehr</strong> du lernst, <strong>desto besser</strong> wirst du.",
       "<strong>Je schneller</strong> wir laufen, <strong>umso früher</strong> kommen wir an."
@@ -553,7 +553,7 @@
     "level": "B2",
     "category": "Satzbau",
     "title": "Komplexe Relativsätze mit Präpositionen",
-    "description": "Relativpronomen können nach Präpositionen stehen, wobei die Präposition den Fall (Dativ oder Akkusativ) des Pronomen bestimmt[[8](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQHbQxXdRuXO7P63BGGIwv8T9nKnskS19WKdeW4W3hIyvBHfeleeYxUzVoEpOW3hNiSlOQqvJOxW7joclEnij2ZfKoKBEgR1f3MUPh4rdPeAdgOtN6tUlhsJhhEAQAMqziCxn63BbSWFkx12FRtBDHwwaPLAigNmnCYGUZZl4GzQ)].",
+    "description": "Relativpronomen können nach Präpositionen stehen, wobei die Präposition den Fall (Dativ oder Akkusativ) des Pronomen bestimmt.",
     "examples": [
       "Das ist der Freund, <strong>mit dem</strong> ich gestern gesprochen habe.",
       "Der Tisch, <strong>auf den</strong> ich das Buch gelegt habe, ist neu."
@@ -563,7 +563,7 @@
     "level": "B2",
     "category": "Verben",
     "title": "Nomen-Verb-Verbindungen (Funktionsverbgefüge)",
-    "description": "Feste Verbindungen aus einem Nomen (oft mit Präposition) und einem verblassten Verb ersetzen im formellen Deutsch einfache Vollverben[[9](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFD1X_pN4Hxllx0UtYc_UHnymzFF9U8KQmW7xuH1AORYc5YeR8SomdwZery5lmLY0kW0gOO8rwhvcInn7HIt9nEmnHwYYwd9wlSa4M_sFIwBPwhCpALC_aoqTxkiEmxgUc_F-9ICuRfnbECo5nOzew4zmkvAU4otCmLiu06riSgAYJ9B1b2LINyiMLTo4LXgjhFfdDctWLk1_DRCKkxP4Jt3vzgC8qO)][[10](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQF2tPqG4vyTjoequ67HbzBTxiymxZY5yEJyd2iwC3BLQy6cpSAmnK6VCBru18YTETl8AGoxoJVCqObilNP5uObZRrboY4lAgKEjnTLC88IlO9estLpvP6aTBgnyuKk5dbfhs1EijR5n2YfowqWwM74GWQ758aqUJg%3D%3D)].",
+    "description": "Feste Verbindungen aus einem Nomen (oft mit Präposition) und einem verblassten Verb ersetzen im formellen Deutsch einfache Vollverben.",
     "examples": [
       "Ich möchte dieses Problem gern <strong>zur Sprache bringen</strong>.",
       "Der Dozent stellt uns die Unterlagen <strong>zur Verfügung</strong>."
@@ -573,7 +573,7 @@
     "level": "B2",
     "category": "Verben",
     "title": "Das Zustandspassiv im Präteritum",
-    "description": "Drückt einen abgeschlossenen Zustand aus, der in der Vergangenheit lag, gebildet mit 'war + Partizip II'[[2](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFCco8yseQ5YebO5ReF4hBnGGtDMCaKLzASNI2AOK4fTqoyfAaUXaMJVLippGZFtRRzLKXpKsoJmA8ACLYm7Mur0mNygmn4b4Ek4RgUD_40yVRiyAqJIymHO8vYaqPXtpHftVbUD2-gIMlL4fYj)].",
+    "description": "Drückt einen abgeschlossenen Zustand aus, der in der Vergangenheit lag, gebildet mit 'war + Partizip II'.",
     "examples": [
       "Das Fenster <strong>war</strong> bereits <strong>geöffnet</strong>, als ich den Raum betrat.",
       "Das Geschäft <strong>war</strong> gestern wegen des Feiertags <strong>geschlossen</strong>."
@@ -583,7 +583,7 @@
     "level": "B2",
     "category": "Satzbau",
     "title": "Subjektlose Passivkonstruktionen",
-    "description": "Wenn im Aktivsatz kein Akkusativobjekt vorhanden ist, entsteht im Passiv ein subjektloser Satz, der oft mit dem Pronomen 'es' eingeleitet wird[[2](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQFCco8yseQ5YebO5ReF4hBnGGtDMCaKLzASNI2AOK4fTqoyfAaUXaMJVLippGZFtRRzLKXpKsoJmA8ACLYm7Mur0mNygmn4b4Ek4RgUD_40yVRiyAqJIymHO8vYaqPXtpHftVbUD2-gIMlL4fYj)].",
+    "description": "Wenn im Aktivsatz kein Akkusativobjekt vorhanden ist, entsteht im Passiv ein subjektloser Satz, der oft mit dem Pronomen 'es' eingeleitet wird.",
     "examples": [
       "Auf der Party <strong>wurde gestern viel getanzt</strong>.",
       "<strong>Es wurde</strong> den ganzen Abend über das Projekt <strong>diskutiert</strong>."
@@ -593,7 +593,7 @@
     "level": "B2",
     "category": "Satzbau",
     "title": "Verallgemeinernde Relativsätze mit wer und was",
-    "description": "Relative Sätze, die sich auf unbestimmte Personen oder Sachen beziehen, werden mit 'wer' (für Personen) oder 'was' (für neutrale Pronomen/Sätze) eingeleitet[[11](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQECuvzGTgOJGvX1D7FmFgarZkVuSrWPjZQi8tVKeBxaUKPugcDFgx9Bp_jOE5yiXe5Bv_Mzw6MhS_2NEO8O92ZGE_JEEL8UoqMK3tGslbkqg0TBBtOhcDMa3PJVDuoahr4X)][[12](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQECuvzGTgOJGvX1D7FmFgarZkVuSrWPjZQi8tVKeBxaUKPugcDFgx9Bp_jOE5yiXe5Bv_Mzw6MhS_2NEO8O92ZGE_JEEL8UoqMK3tGslbkqg0TBBtOhcDMa3PJVDuoahr4X)].",
+    "description": "Relativsätze, die sich auf unbestimmte Personen oder Sachen beziehen, werden mit 'wer' (für Personen) oder 'was' (für neutrale Pronomen/Sätze) eingeleitet.",
     "examples": [
       "<strong>Wer</strong> die Hausaufgaben nicht macht, bekommt Ärger.",
       "Alles, <strong>was</strong> er erzählt, entspricht der Wahrheit."
@@ -603,7 +603,7 @@
     "level": "B2",
     "category": "Satzbau",
     "title": "Zweiteilige Konnektoren",
-    "description": "Diese Konnektoren verbinden zwei Satzteile oder Sätze und drücken Beziehungen wie Gegensätze oder Ergänzungen aus[[4](https://www.google.com/url?sa=E&q=https%3A%2F%2Fvertexaisearch.cloud.google.com%2Fgrounding-api-redirect%2FAUZIYQHzV0EeOu_3aFWa5tx85ymWQzvRA2Mo5nmwuM09maSNLYpcxvpLsF_L7lhadPYY4NoM_Yvxjd_LWJU11n6fkCEGbIFeMsm7aeUNUco5wN_lKAST3kUze0xqmwPzu8M71ceEs-pslAr3SNI1)].",
+    "description": "Diese Konnektoren verbinden zwei Satzteile oder Sätze und drücken Beziehungen wie Gegensätze oder Ergänzungen aus.",
     "examples": [
       "Wir wollen <strong>nicht nur</strong> Deutsch lernen, <strong>sondern auch</strong> die Kultur verstehen.",
       "Er ist <strong>weder</strong> pünktlich gekommen, <strong>noch</strong> hat er sich entschuldigt."

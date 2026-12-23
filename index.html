@@ -9,16 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&family=Outfit:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- Hochauflösendes Web-Icon (Flaticon) & PWA Manifest -->
-    <link class="rounded-full" rel="apple-touch-icon" href="./icon-512.png">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#3D6B48">
+    <meta name="theme-color" content="#0284c7">
 
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-    tailwind.config = {
-        darkMode: 'class'
-    }
-</script>    
   
     
     <style>
@@ -729,6 +724,8 @@
     }
 }
     </style>
+    <!-- Built from this file: npm run css -->
+    <link rel="stylesheet" href="./tailwind.css">
 </head>
 <body class="h-full flex flex-col lg:flex-row overflow-hidden bg-[var(--bg-app)] text-[var(--text-primary)]">
     <!-- Slide-out Drawer Overlay for Mobile -->
@@ -887,6 +884,7 @@
                         <button onclick="switchTab('settings')" id="nav-settings-desk" class="px-4 py-2 text-sm font-bold rounded-xl text-[var(--text-muted)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)] transition-all">⚙️ Setup</button>
                     </div>
 
+                   <a href="./sprechen/" class="h-10 px-3 flex items-center gap-1.5 rounded-lg bg-[var(--accent)] text-white dark:text-black text-sm font-bold shadow-sm whitespace-nowrap" aria-label="Sprechen üben">🎤 <span class="hidden min-[360px]:inline">Sprechen</span></a>
                    <button onclick="window.location.reload();" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--bg-card)] text-[var(--text-primary)] hover:bg-[var(--bg-app)] hover:text-[var(--accent)] transition-colors shadow-sm cursor-pointer" title="Seite neu laden">
                         <svg class="w-5 h-5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
@@ -1001,7 +999,7 @@
                                 <div id="active-topic-num" class="shrink-0"></div>
                                 <button id="learned-toggle" class="h-6 text-[10px] font-bold rounded-md px-2 transition-all shadow-sm shrink-0 cursor-pointer flex items-center justify-center gap-1 border border-[var(--border)] bg-[var(--bg-card)] hover:bg-[var(--bg-app)] text-[var(--text-primary)]"></button>
                             </div>
-                            <h2 id="active-topic-title-de" class="text-lg md:text-xl font-black text-[var(--text-primary)] leading-tight tracking-tight truncate w-full">Lade Thema...</h2>
+                            <h2 id="active-topic-title-de" class="text-lg md:text-xl font-black text-[var(--text-primary)] leading-tight tracking-tight w-full">Lade Thema...</h2>
                         </div>
                     </div>
 
@@ -1386,19 +1384,18 @@
 
         const STARRED_TOPICS = [4, 8, 14, 15, 17, 18, 19, 21, 22, 26, 27, 30, 31, 34, 38, 39, 41, 43, 48];
 
-        // FIXED GERMAN TYPOS
-        const TOPIC_KEYWORDS = {
+                const TOPIC_KEYWORDS = {
             1: "Rauchen", 2: "Gewaltspiele", 3: "Hochzeit", 4: "Solarium", 5: "Nahrungsergänzung",
-            6: "Elektroautos", 7: "Arbeit bis 75", 8: "HausTausch", 9: "Schulqualität", 10: "Trinkgeld geben",
-            11: "Stadtwohnung", 12: "Gleiche Chancen", 13: "Tattoo", 14: "Die Schuluniform", 15: "Smartphones und kinder",
-            16: "Fernsehen und kinder", 17: "Eine Woche ohne Internet", 18: "Musik und Zahnarzt", 19: "Praktische Lerntipps", 20: "Alkoholmissbrauch",
-            21: "Blutspende", 22: "Computer und schule", 23: "Mehr direkte Demokratie", 24: "Handschrift", 25: "Hausaufgaben",
-            26: "Schönheitsoperationen", 27: "Gesund durch Lachen", 28: "Antibiotika", 29: "bequemes Essen", 30: "Abendliches Ausgehen von Jugendlichen",
-            31: "behalten, findet", 32: " Die Europäische Union", 33: "Wählen schon mit 16", 34: "Leistungssport und Doping", 35: "Teilzeitarbeit",
-            36: "Englisch", 37: "Spielen für die Karriere", 38: "hochbegabte Schüler", 39: "Klassenfahrten", 40: "Die Kleinen wollen's wissen",
-            41: "Zweisprachigkeit", 42: "Glücklich ohne Geld", 43: "Sparkonto für Kinder", 44: "Haushaltsgeräte", 45: "Bargeldloses Einkaufen",
-            46: "Wo sollen wir einkaufen", 47: "Gleiches Geld für alle", 48: " Fernsehen bildet", 49: "Selbst gekocht", 50: "Ganztagsschule",
-            51: "Tierversuche", 52: "Haustiere"
+            6: "Elektroautos", 7: "Arbeit bis 75", 8: "Haustausch", 9: "Schulqualität", 10: "Trinkgeld geben",
+            11: "Stadtwohnung", 12: "Gleiche Chancen", 13: "Tattoo", 14: "Die Schuluniform", 15: "Smartphones und Kinder",
+            16: "Fernsehen und Kinder", 17: "Eine Woche ohne Internet", 18: "Musik beim Zahnarzt", 19: "Praktische Lerntipps", 20: "Alkoholmissbrauch",
+            21: "Blutspende", 22: "Computer in der Schule", 23: "Mehr direkte Demokratie", 24: "Handschrift", 25: "Hausaufgaben",
+            26: "Schönheitsoperationen", 27: "Gesund durch Lachen", 28: "Antibiotika", 29: "Bequemes Essen", 30: "Abendliches Ausgehen von Jugendlichen",
+            31: "Fundsachen behalten?", 32: "Die Europäische Union", 33: "Wählen schon mit 16", 34: "Leistungssport und Doping", 35: "Teilzeitarbeit",
+            36: "Englisch in Unternehmen", 37: "Spielen für die Karriere", 38: "Hochbegabte Schüler", 39: "Klassenfahrten", 40: "Die Kleinen wollen's wissen",
+            41: "Zweisprachigkeit", 42: "Glücklich ohne Geld", 43: "Sparkonto für Kinder", 44: "Haushaltsgeräte", 45: "Elektronischer Personalausweis",
+            46: "Wo sollen wir einkaufen", 47: "Gleiches Geld für alle", 48: "Fernsehen bildet", 49: "Selbst gekocht", 50: "Ganztagsschule",
+            51: "Tierversuche", 52: "Tiere als Geschenk"
         };
 
         const TOPIC_ICONS = {
@@ -1415,7 +1412,7 @@
             "Meiner Meinung nach", "Ein weiteres großes Argument", "Zudem wird betont", 
             "Ich betrachte", "Darüber hinaus", "Anstatt", "Was meine persönlichen Erfahrungen betrifft", 
             "Vielleicht können wir uns darauf einigen", "Zusammenfassend lässt sich sagen", 
-            "weil", "da", "sodass", "Allerdings", "Einerseits", "andererseits"
+            "weil", "denn", "obwohl", "sodass", "deshalb", "Trotzdem", "Allerdings", "Einerseits", "andererseits"
         ];
 
         const TOPIC_CATEGORIES_LOOKUP = {
@@ -1461,7 +1458,7 @@
                 { de: "Ich bin der festen Ansicht, dass dieses Thema eine wichtige Rolle spielt.", en: "I am of the firm view that this topic plays an important role." }
             ],
             "Zustimmung": [
-                { de: "Da stimme ich dir völlig zu. Das ist ein schlagendes Argument.", en: "I completely agree with you. That is a compelling argument." },
+                { de: "Da stimme ich dir völlig zu. Das ist ein überzeugendes Argument.", en: "I completely agree with you. That is a compelling argument." },
                 { de: "Das ist ein sehr treffender Punkt, den du da erwähnst.", en: "That is a very accurate point that you mention." }
             ],
             "Widerspruch": [
@@ -1474,7 +1471,7 @@
             ],
             "Abschluss": [
                 { de: "Vielleicht können wir uns darauf einigen, dass beide Seiten wichtige Aspekte haben.", en: "Perhaps we can agree that both sides have important aspects." },
-                { de: "Zusammenfassend lässt sich sagen, dass wir eine Einigung erzielen können.", en: "In summary, we can reach an agreement." }
+                { de: "Zusammenfassend lässt sich sagen, dass wir eine gute Lösung gefunden haben.", en: "In summary, we have found a good solution." }
             ]
         };
 
@@ -1893,7 +1890,9 @@
 
         function getSavedText(topicId, blockKey, fallback, isClassic) {
             if (isClassic) return fallback;
-            return getHighlight(topicId, blockKey) || fallback;
+            const saved = getHighlight(topicId, blockKey);
+            // A marked copy of a text that has since been corrected gives way to the corrected text.
+            return saved && !REPLACED_TEXTS.has(textHash(saved)) && !sameText(saved, fallback) ? saved : fallback;
         }
 
      
@@ -2779,13 +2778,64 @@ function toggleSidebarTab(tab) {
             return [];
         }
 
+        // Hashes of texts that were corrected in the content files (scripts/alte-inhalte.mjs writes them).
+        // Every edit used to save all 52 topics on the device, so without this check old texts would hide the corrected ones.
+        let REPLACED_TEXTS = new Set();
+        function textKern(s) {
+            return String(s).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, '').replace(/&amp;/g, '&').replace(/\s+/g, '');
+        }
+        function textHash(s) {
+            let a = 5381, b = 52711;
+            for (const c of textKern(s)) { const n = c.codePointAt(0); a = (a * 33) ^ n; b = (b * 31) ^ n; }
+            return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+        }
+        function textLeaves(value, key) {
+            if (typeof value === 'string') return ['role', 'phase', 'id', 'category'].includes(key) ? [] : [value];
+            return value && typeof value === 'object' ? Object.entries(value).flatMap(([k, v]) => textLeaves(v, k)) : [];
+        }
+        // A corrected space or line break is no edit by the learner.
+        function sameText(a, b) {
+            const bare = v => (JSON.stringify(v) ?? '').replace(/<br\s*\/?>|\\n|\s/g, '');
+            return bare(a) === bare(b);
+        }
+        // Puts a saved topic over the current one, but only the fields the learner really changed.
+        function overlaySaved(list, saved) {
+            const idx = list.findIndex(t => t.id === saved.id);
+            if (idx === -1) { list.push(saved); return; }
+            const merged = { ...list[idx] };
+            for (const [field, value] of Object.entries(saved)) {
+                const saveds = textLeaves(value, field).map(textHash);
+                const current = new Set(textLeaves(merged[field], field).map(textHash));
+                const untouched = saveds.some(x => REPLACED_TEXTS.has(x)) && saveds.every(x => REPLACED_TEXTS.has(x) || current.has(x));
+                if (!untouched && !sameText(value, merged[field])) merged[field] = value;
+            }
+            list[idx] = merged;
+        }
+        function overlayLocal(list, keys) {
+            keys.forEach(key => {
+                try {
+                    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (Array.isArray(saved)) saved.forEach(item => overlaySaved(list, item));
+                } catch (e) { console.warn('Gespeicherte Daten nicht lesbar:', key, e); }
+            });
+        }
+
         async function loadTopics() {
             try {
+                const [oldTexts, phraseGroups] = await Promise.all(['./alte-inhalte.json', './sprechen/data/redemittel.json']
+                    .map(url => fetch(url).then(res => res.ok ? res.json() : []).catch(() => [])));
+                REPLACED_TEXTS = new Set(oldTexts);
+                // The phrases for Teil 2 are the same ones the speaking exam uses.
+                const phrases = phraseGroups.filter(g => g.teile.includes(2));
+                const defaultPhrases = phrases.length
+                    ? Object.fromEntries(phrases.map(g => [g.titel, g.saetze.map(([de, en]) => ({ de, en }))]))
+                    : structuralRedemittel;
+
                 // 1. Fetch from any available local JSON files
                 let [loadedTemplates, loadedGrammar, loadedDisk] = await Promise.all([
-                    fetchFirstAvailableData(['./Template.json', './template.json', './Topics.json', './topics.json']),
-                    fetchFirstAvailableData(['./Grammatik.json', './grammatik.json']),
-                    fetchFirstAvailableData(['./diskussionen.json', './Diskussionen.json'])
+                    fetchFirstAvailableData(['./template.json']),
+                    fetchFirstAvailableData(['./Grammatik.json']),
+                    fetchFirstAvailableData(['./diskussionen.json'])
                 ]);
 
                 // 2. If no JSON file was accessible, use complete built-in 52-topic dataset
@@ -2808,6 +2858,9 @@ function toggleSidebarTab(tab) {
                 TOPICS_DATA = TEMPLATE_DATA;
                 DISKUSSIONEN_DATA = JSON.parse(JSON.stringify(loadedDisk));
                 GRAMMATIK_DATA = loadedGrammar || [];
+                // "Reset" goes back to these.
+                window.PRISTINE_TEMPLATE = loadedTemplates;
+                window.PRISTINE_DISKUSSIONEN = loadedDisk;
 
                 // 3. Clean grammar strings
                 GRAMMATIK_DATA.forEach(item => {
@@ -2820,39 +2873,10 @@ function toggleSidebarTab(tab) {
 
                 // 4. Overlay user edits from localStorage
                 const suffix = getSelectedUserSuffix();
-                const localTemplateStr = localStorage.getItem(`edited_template_data_${suffix}`) || localStorage.getItem(`edited_template_data_1_52_${suffix}`);
-                if (localTemplateStr) {
-                    try {
-                        const parsed = JSON.parse(localTemplateStr);
-                        if (Array.isArray(parsed) && parsed.length > 0) {
-                            parsed.forEach(localItem => {
-                                const idx = TEMPLATE_DATA.findIndex(t => t.id === localItem.id);
-                                if (idx !== -1) {
-                                    TEMPLATE_DATA[idx] = { ...TEMPLATE_DATA[idx], ...localItem };
-                                } else {
-                                    TEMPLATE_DATA.push(localItem);
-                                }
-                            });
-                        }
-                    } catch(e) {}
-                }
-
-                const localDiskStr = localStorage.getItem(`edited_diskussionen_${suffix}`) || localStorage.getItem(`edited_diskussionen_data_1_52_${suffix}`);
-                if (localDiskStr) {
-                    try {
-                        const parsedDisk = JSON.parse(localDiskStr);
-                        if (Array.isArray(parsedDisk) && parsedDisk.length > 0) {
-                            parsedDisk.forEach(localDisk => {
-                                const idx = DISKUSSIONEN_DATA.findIndex(t => t.id === localDisk.id);
-                                if (idx !== -1) {
-                                    DISKUSSIONEN_DATA[idx] = { ...DISKUSSIONEN_DATA[idx], ...localDisk };
-                                } else {
-                                    DISKUSSIONEN_DATA.push(localDisk);
-                                }
-                            });
-                        }
-                    } catch(e) {}
-                }
+                // The second key is the one edits are written to, so it is applied last.
+                overlayLocal(TEMPLATE_DATA, [`edited_template_data_${suffix}`, `edited_template_data_1_52_${suffix}`]);
+                overlayLocal(DISKUSSIONEN_DATA, [`edited_diskussionen_${suffix}`, `edited_diskussionen_data_1_52_${suffix}`]);
+                TOPICS_DATA = TEMPLATE_DATA;
 
                 learnedList = JSON.parse(localStorage.getItem(`learned_topics_${suffix}`)) || JSON.parse(localStorage.getItem(`learned_topics_1_52_${suffix}`)) || [];
                 highlightsStore = JSON.parse(localStorage.getItem(`b2_highlights_${suffix}`) || '{}');
@@ -2870,26 +2894,10 @@ function toggleSidebarTab(tab) {
                 if (currentUser && db) {
                     try {
                         const templatesSnapshot = await db.collection('users').doc(currentUser.uid).collection('edited_templates').get();
-                        templatesSnapshot.forEach(doc => {
-                            const cloudTemplate = doc.data();
-                            const idx = TEMPLATE_DATA.findIndex(t => t.id === parseInt(doc.id));
-                            if (idx !== -1) {
-                                TEMPLATE_DATA[idx] = { ...TEMPLATE_DATA[idx], ...cloudTemplate };
-                            } else {
-                                TEMPLATE_DATA.push(cloudTemplate);
-                            }
-                        });
+                        templatesSnapshot.forEach(doc => overlaySaved(TEMPLATE_DATA, { ...doc.data(), id: parseInt(doc.id) }));
 
                         const diskSnapshot = await db.collection('users').doc(currentUser.uid).collection('edited_diskussionen').get();
-                        diskSnapshot.forEach(doc => {
-                            const cloudDisk = doc.data();
-                            const idx = DISKUSSIONEN_DATA.findIndex(t => t.id === parseInt(doc.id));
-                            if (idx !== -1) {
-                                DISKUSSIONEN_DATA[idx] = { ...DISKUSSIONEN_DATA[idx], ...cloudDisk };
-                            } else {
-                                DISKUSSIONEN_DATA.push(cloudDisk);
-                            }
-                        });
+                        diskSnapshot.forEach(doc => overlaySaved(DISKUSSIONEN_DATA, { ...doc.data(), id: parseInt(doc.id) }));
 
                         const progressDoc = await db.collection('users').doc(currentUser.uid).collection('settings').doc('progress').get();
                         if (progressDoc.exists && progressDoc.data().learned) {
@@ -2912,7 +2920,8 @@ function toggleSidebarTab(tab) {
                     }
                 }
 
-                if (!REDEMITTEL_DATA) REDEMITTEL_DATA = JSON.parse(JSON.stringify(structuralRedemittel));
+                // Saved phrases stay as the learner left them; categories they don't have yet are added.
+                REDEMITTEL_DATA = { ...JSON.parse(JSON.stringify(defaultPhrases)), ...(REDEMITTEL_DATA || {}) };
 
                 // 6. Ensure category tags are applied to every topic
                 TEMPLATE_DATA.forEach(t => { t.category = t.category || TOPIC_CATEGORIES_LOOKUP[t.id] || 'Gesellschaft & Politik'; });
@@ -3337,6 +3346,12 @@ function updateProgress() {
             searchBarElement.addEventListener('input', () => {
                 renderSidebar();
             });
+        }
+
+        // Only the 52 exam topics exist in the speaking app, not topics a learner has added.
+        function speakingLink(topicId) {
+            if (topicId > 52) return '';
+            return `<a href="./sprechen/#/start/2/${topicId}" class="mb-4 min-h-[44px] flex items-center justify-center gap-2 rounded-xl border border-[var(--accent)] text-[var(--accent)] bg-[var(--bg-card)] text-sm font-bold">🎤 Dieses Thema sprechen üben</a>`;
         }
 
        function buildCardWrapper(title, content, blockKey, textForAudio, dbField, showAudio = true, index = 0, lang = 'de') {
@@ -4542,7 +4557,8 @@ const contentHtml = `
                     </div>
                 `;
                 const contentCard = document.createElement('div');
-                contentCard.innerHTML = buildCardWrapper("Diskussionsinhalt", contentHtml, contentBlockKey, savedContent, 'content');
+                const hinweis = topic.hinweis && !isClassic ? `<p class="mt-3 p-3 rounded-lg bg-[var(--amber-light)] text-xs leading-relaxed"><strong>Hinweis:</strong> ${topic.hinweis}</p>` : '';
+                contentCard.innerHTML = speakingLink(topic.id) + buildCardWrapper("Diskussionsinhalt", contentHtml + hinweis, contentBlockKey, savedContent, 'content');
                 container.appendChild(contentCard);
 
                 // Auto-expand any active translations
@@ -4721,7 +4737,7 @@ const dialogDisplay = cleanEditableHTML(currentEditMode ? deValChat : applyConne
 dialogHtml += `
     <div class="p-4 rounded-xl border border-[var(--border)] transition-all max-w-[95%] relative ${isA ? 'bg-[var(--accent-light)] mr-auto' : 'bg-[var(--bg-card)] ml-auto'}">
         <div class="flex items-center justify-between gap-4 mb-2">
-            <span class="px-2 py-0.5 text-[9px] font-bold bg-[var(--bg-app)] border border-[var(--border)] rounded uppercase tracking-wider">${chat.role || 'Sprecher'} (Phase ${chat.phase || (index + 1)})</span>
+            <span class="px-2 py-0.5 text-[9px] font-bold bg-[var(--bg-app)] border border-[var(--border)] rounded uppercase tracking-wider">${chat.role || 'Sprecher'} · ${chat.schritt ? `${index + 1}. ${chat.schritt}` : `Phase ${chat.phase || (index + 1)}`}</span>
             <button onclick="playBlockAudio(decodeURIComponent('${statementSpeechText}'), this)" class="audio-btn text-[var(--text-muted)] hover:text-[var(--accent)] transition-all flex items-center justify-center p-1 rounded-lg hover:bg-[var(--bg-app)] gap-0.5 h-6 w-8 flex-shrink-0" title="Anhören">
                 <span class="soundwave-bar"></span>
                 <span class="soundwave-bar"></span>
@@ -4746,7 +4762,7 @@ dialogHtml += `
             }
             dialogHtml += '</div>';
             const dialogCard = document.createElement('div');
-            dialogCard.innerHTML = buildCardWrapper("5. Dialog Struktur (Schritt für Schritt)", dialogHtml, "dialog_section", "", 'dialog', true, 0, 'de');
+            dialogCard.innerHTML = speakingLink(topic.id) + buildCardWrapper("5. Dialog Struktur (Schritt für Schritt)", dialogHtml, "dialog_section", "", 'dialog', true, 0, 'de');
             container.appendChild(dialogCard);
 
             const schlussDe = "schluss_de";
@@ -5586,8 +5602,8 @@ let navigationBar = `
             const suffix = getSelectedUserSuffix();
 
             // 3. Save into LocalStorage
-            localStorage.setItem(`edited_diskussionen_${suffix}`, JSON.stringify(DISKUSSIONEN_DATA));
-            localStorage.setItem(`edited_template_data_${suffix}`, JSON.stringify(TEMPLATE_DATA));
+            localStorage.setItem(`edited_diskussionen_data_1_52_${suffix}`, JSON.stringify(DISKUSSIONEN_DATA));
+            localStorage.setItem(`edited_template_data_1_52_${suffix}`, JSON.stringify(TEMPLATE_DATA));
 
             // 4. Save into Firebase Firestore (if logged in)
             if (currentUser && db) {
