@@ -17,10 +17,18 @@ export function textHash(s) {
 const NOT_TEXT = ['role', 'phase', 'id', 'category'];
 export const leaves = (v, k) => (typeof v === 'string' ? (NOT_TEXT.includes(k) ? [] : [v]) : v && typeof v === 'object' ? Object.entries(v).flatMap(([key, x]) => leaves(x, key)) : []);
 
+// Argument lists that only got longer: the old list as a whole, so that an untouched copy gets the new arguments too.
+export const grownLists = (before, after) => before.flatMap((t) => ['pro_de', 'contra_de'].flatMap((side) => {
+  const list = after.find((x) => x.id === t.id)?.[side] ?? [];
+  return list.length > t[side].length && t[side].every((a) => list.includes(a)) ? [t[side].join('')] : [];
+}));
+
 if (process.argv[1]?.endsWith('alte-inhalte.mjs')) {
   const old = new Set(existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : []);
-  const now = new Set(FILES.flatMap((f) => leaves(JSON.parse(readFileSync(f, 'utf8')))).map(textHash));
-  for (const f of FILES) for (const t of leaves(JSON.parse(execFileSync('git', ['show', `${ref}:${f}`], { maxBuffer: 1e8 })))) old.add(textHash(t));
+  const current = FILES.map((f) => JSON.parse(readFileSync(f, 'utf8')));
+  const before = FILES.map((f) => JSON.parse(execFileSync('git', ['show', `${ref}:${f}`], { maxBuffer: 1e8 })));
+  const now = new Set(leaves(current).map(textHash));
+  for (const t of [...leaves(before), ...grownLists(before[0], current[0])]) old.add(textHash(t));
   for (const x of now) old.delete(x);
   writeFileSync(OUT, `${JSON.stringify([...old].sort())}\n`);
   console.log(`${old.size} replaced texts recorded`);

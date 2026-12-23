@@ -41,11 +41,13 @@ test('a picture stays with its sentence when arguments are edited, deleted or ad
 
 test('the dialogue shows an argument in the turn that speaks it', () => {
   const first = vorlagen[0];
+  // The model dialogue speaks the first three of each side; further arguments are extra material for learners.
+  const main = (list) => list.slice(0, 3);
   const turns = first.dialog.map((d) => d.de);
-  assert.deepEqual(first.pro_de.map((a) => MERK.turnOf(a, turns)), [1, 1, 2]);
-  assert.deepEqual(first.contra_de.map((a) => MERK.turnOf(a, turns)), [2, 2, 3]);
+  assert.deepEqual(main(first.pro_de).map((a) => MERK.turnOf(a, turns)), [1, 1, 2]);
+  assert.deepEqual(main(first.contra_de).map((a) => MERK.turnOf(a, turns)), [2, 2, 3]);
   assert.equal(MERK.turnOf('Etwas ganz anderes steht hier.', turns), -1);
-  const found = vorlagen.flatMap((t) => [...t.pro_de, ...t.contra_de].map((a) => MERK.turnOf(a, t.dialog.map((d) => d.de))));
+  const found = vorlagen.flatMap((t) => [...main(t.pro_de), ...main(t.contra_de)].map((a) => MERK.turnOf(a, t.dialog.map((d) => d.de))));
   assert.ok(found.filter((n) => n > 0).length / found.length > 0.9);
   assert.ok(!found.includes(0) && !found.includes(4));
 });

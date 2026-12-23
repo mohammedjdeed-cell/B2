@@ -1357,7 +1357,9 @@
                 const saveds = textLeaves(value, field).map(textHash);
                 const current = new Set(textLeaves(merged[field], field).map(textHash));
                 const untouched = saveds.some(x => REPLACED_TEXTS.has(x)) && saveds.every(x => REPLACED_TEXTS.has(x) || current.has(x));
-                if (!untouched && !sameText(value, merged[field])) merged[field] = value;
+                // A list that has since grown is recorded as a whole, since each of its sentences is still current.
+                const grown = Array.isArray(value) && REPLACED_TEXTS.has(textHash(value.join('')));
+                if (!untouched && !grown && !sameText(value, merged[field])) merged[field] = value;
             }
             list[idx] = merged;
         }
