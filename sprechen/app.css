@@ -126,3 +126,9 @@ audio { width: 100%; margin-top: .5rem; }
 @media (hover: hover) { .say:hover, .option:not(:has(:checked), :has(:disabled)):hover { background: var(--hover); } }
 @media (min-width: 1024px) { .bar { margin-top: -2.5rem; padding-top: 1rem; } }
 @media (prefers-reduced-motion: no-preference) { .talk.on { animation: rec 1.6s infinite; } @keyframes rec { 50% { opacity: .8; } } }
+
+/* memory pictures of Teil 2 */
+.task-head { display: flex; align-items: center; gap: .75rem; }
+.option .tile { display: grid; }
+ul.pics { padding: 0 !important; list-style: none !important; }
+.pics li { display: flex; align-items: flex-start; gap: .625rem; }

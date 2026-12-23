@@ -11,7 +11,9 @@
     <link rel="manifest" href="manifest.json">
     <script src="./ui/ui.js"></script>
     <script src="./ui/i18n.js"></script>
+    <script src="./ui/bilder.js"></script>
     <link rel="stylesheet" href="./ui/ui.css">
+    <link rel="stylesheet" href="./ui/bilder.css">
     <link rel="stylesheet" href="./app.css">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- Loaded without holding up the first paint. -->
@@ -327,16 +329,6 @@
             51: "Tierversuche", 52: "Tiere als Geschenk"
         };
 
-        // One line icon per exam topic. Topics a learner adds show the symbol they chose.
-        const TOPIC_ICONS = {
-            1: "cigarette-off", 2: "gamepad-2", 3: "gem", 4: "sun", 5: "pill", 6: "zap", 7: "briefcase", 8: "key-round",
-            9: "school", 10: "coins", 11: "building-2", 12: "scale", 13: "pen-tool", 14: "shirt", 15: "smartphone", 16: "tv",
-            17: "wifi-off", 18: "music", 19: "lightbulb", 20: "wine", 21: "droplets", 22: "monitor", 23: "vote", 24: "pen-line",
-            25: "notebook-pen", 26: "syringe", 27: "laugh", 28: "pill-bottle", 29: "pizza", 30: "moon", 31: "package-search", 32: "flag",
-            33: "user-check", 34: "medal", 35: "clock", 36: "languages", 37: "dices", 38: "graduation-cap", 39: "bus", 40: "microscope",
-            41: "speech", 42: "sprout", 43: "piggy-bank", 44: "washing-machine", 45: "id-card", 46: "shopping-cart", 47: "hand-coins", 48: "tv-minimal-play",
-            49: "cooking-pot", 50: "calendar-clock", 51: "rat", 52: "dog"
-        };
         const CATEGORIES = ['Freizeit & Gesundheit', 'Arbeit & Karriere', 'Umwelt & Mobilität', 'Gesellschaft & Politik', 'Bildung & Technologie'];
 
         
@@ -990,6 +982,7 @@
             activeTab = tabId;
             document.body.dataset.view = isTopic ? 'topic' : tabId;
             document.body.dataset.sub = isTopic ? tabId : '';
+            if (!isTopic) delete document.body.dataset.welt; // renderActiveTopic() sets it
             UI.nav(isTopic ? 'themen' : PAGES[tabId]);
             Object.keys(TOPIC_TABS).forEach(t => press(`subtab-${t}`, t === tabId));
 
@@ -1379,9 +1372,10 @@
 
         async function loadTopics() {
             try {
-                const [oldTexts, phraseGroups] = await Promise.all(['./alte-inhalte.json', './sprechen/data/redemittel.json']
+                const [oldTexts, phraseGroups, pictures] = await Promise.all(['./alte-inhalte.json', './sprechen/data/redemittel.json', './merkbilder.json']
                     .map(url => fetch(url).then(res => res.ok ? res.json() : []).catch(() => [])));
                 REPLACED_TEXTS = new Set(oldTexts);
+                MERK.data = pictures;
                 // The phrases for Teil 2 are the same ones the speaking exam uses.
                 const phrases = phraseGroups.filter(g => g.teile.includes(2));
                 const defaultPhrases = phrases.length
@@ -1789,7 +1783,7 @@ function applySelectionFormat(type, value) {
         });
         const shortTitle = (topic) => TOPIC_KEYWORDS[topic.id] || topic.title_de || topic.title || '';
         const isStarred = (topic) => STARRED_TOPICS.includes(topic.id);
-        const topicTile = (topic) => `<span class="tile">${TOPIC_ICONS[topic.id] ? UI.icon(TOPIC_ICONS[topic.id]) : esc(topic.emoji || '💬')}</span>`;
+        const topicTile = (topic) => `<span class="tile" data-welt="${MERK.welt(topic)}">${MERK.data[topic.id] ? MERK.bild(MERK.data[topic.id].bild) : esc(topic.emoji || '💬')}</span>`;
 
         function renderTopicList() {
             const list = document.getElementById('topic-list');
@@ -1823,7 +1817,7 @@ function applySelectionFormat(type, value) {
                 list.innerHTML = CATEGORIES.filter(c => categoryFilter === 'all' || categoryFilter === c).map(cat => {
                     const own = matches.filter(({ topic }) => (topic.category || 'Gesellschaft & Politik') === cat);
                     const learned = own.filter(({ topic }) => learnedList.includes(topic.id)).length;
-                    return own.length ? `<div class="group"><h2 class="label">${esc(cat)}<span class="num">${learned} von ${own.length} gelernt</span></h2><div class="rows">${own.map(row).join('')}</div></div>` : '';
+                    return own.length ? `<div class="group"><h2 class="label"><span class="world" data-welt="${MERK.WELTEN[cat]}"><b>${esc(cat)}</b> · <span>${MERK.ORTE[MERK.WELTEN[cat]]}</span></span><span class="num">${learned} von ${own.length} gelernt</span></h2><div class="rows">${own.map(row).join('')}</div></div>` : '';
                 }).join('') || '<p class="empty">Kein Thema gefunden.</p>';
             }
             renderPlan();
@@ -1895,6 +1889,7 @@ function applySelectionFormat(type, value) {
         function argumentBlock(topic, side) {
             const field = `${side}_de`;
             const list = topic[field] || (topic[field] = []);
+            const pictures = argumentPictures(topic, side);
             return `
                 <details class="panel block side ${side}" open>
                     <summary><h2>${side === 'pro' ? 'Dafür' : 'Dagegen'}</h2><span class="count num">${list.length}</span>${UI.icon('chevron-down', 'chev')}</summary>
@@ -1904,7 +1899,7 @@ function applySelectionFormat(type, value) {
                         shownTexts[key] = text;
                         return `
                             <div class="arg">
-                                ${UI.icon(side === 'pro' ? 'check' : 'x')}
+                                ${pictures[i] ? MERK.bild(pictures[i][0]) : UI.icon(side === 'pro' ? 'check' : 'x')}
                                 ${textField(topic.id, key, text, { mark: false })}
                                 ${actions(key, text)}
                                 ${isEditMode ? `<div class="edit-row">
@@ -1917,7 +1912,103 @@ function applySelectionFormat(type, value) {
                 </details>`;
         }
 
+        // ---------- The memory picture of a topic ----------
+        // Look at it, then recall the arguments from the pictures alone, then from the empty places.
+        const MERK_MODES = {
+            sehen: ['Ansehen', 'Tippe auf ein Bild, um das Argument zu lesen und zu hören.'],
+            bilder: ['Nur Bilder', 'Sag zu jedem Bild das Argument laut. Tippe dann darauf und vergleiche.'],
+            kopf: ['Auswendig', 'Welches Bild war hier, und wie heißt das Argument? Tippe dann auf den Platz und vergleiche.'],
+        };
+        let merk = { id: null, mode: 'sehen', open: null, known: {} };
+
+        const sideTexts = (topic, side) => (topic[`${side}_de`] || []).map((value, i) => getSavedText(topic.id, `${side}_de_${i}`, value, false));
+        function argumentPictures(topic, side) {
+            const original = (window.PRISTINE_TEMPLATE || []).find(t => t.id === topic.id)?.[`${side}_de`] || [];
+            return MERK.pictures(topic.id, side, original, sideTexts(topic, side));
+        }
+        const merkPlaces = (topic) => ['pro', 'contra'].flatMap(side => {
+            const pictures = argumentPictures(topic, side);
+            return sideTexts(topic, side).map((text, i) => ({ key: `${side}_${i}`, side, i, text, picture: pictures[i] }));
+        });
+
+        function placeInner({ key, side, i, picture }) {
+            const seen = merk.mode === 'sehen' || merk.open === key || key in merk.known;
+            const drawn = picture && (seen || merk.mode === 'bilder');
+            return `
+                <span class="sr">${side === 'pro' ? 'Dafür' : 'Dagegen'} ${i + 1}</span>
+                <span class="disc">${drawn ? MERK.bild(picture[0]) : `<span aria-hidden="true">${i + 1}</span>`}${key in merk.known ? `<span class="mark" title="${merk.known[key] ? 'Gewusst' : 'Noch nicht'}">${UI.icon(merk.known[key] ? 'check' : 'x')}</span>` : ''}</span>
+                ${picture ? `<span class="word-tag${seen ? '' : ' unseen'}" lang="de">${esc(picture[1])}</span>` : ''}`; // keeps its room, so no place ever moves
+        }
+
+        function merkDetail(places) {
+            const open = places.find(p => p.key === merk.open);
+            const quiz = merk.mode !== 'sehen';
+            if (open) return `
+                <div class="merk-open ${open.side}"><div class="de" lang="de">${cleanEditableHTML(open.text)}</div>${audioButton(open.text)}</div>
+                ${quiz && !(open.key in merk.known) ? `<div class="merk-check"><button class="btn" onclick="judgePlace(false)">${UI.icon('x')}Noch nicht</button><button class="btn primary" onclick="judgePlace(true)">${UI.icon('check')}Gewusst</button></div>` : ''}`;
+            if (quiz && places.every(p => p.key in merk.known)) return `
+                <div class="merk-open"><b class="num">${places.filter(p => merk.known[p.key]).length} von ${places.length} gewusst</b><button class="btn tonal" onclick="setMerkMode('${merk.mode}')">${UI.icon('rotate-ccw')}Noch einmal</button></div>`;
+            return `<p class="meta">${MERK_MODES[merk.mode][1]}</p>`;
+        }
+
+        function merkBlock(topic) {
+            const scene = MERK.data[topic.id];
+            if (!scene) return '';
+            const places = merkPlaces(topic);
+            const column = (side, name) => `
+                <div class="place-side ${side}"><b>${name}</b>${places.filter(p => p.side === side).map(p => `
+                    <button class="place" style="--n:${p.i + (side === 'pro' ? 0 : 2.5)}" data-place="${p.key}" aria-pressed="${merk.open === p.key}" onclick="openPlace('${p.key}')">${placeInner(p)}</button>`).join('')}
+                </div>`;
+            return `
+                <section class="panel block merkbild">
+                    <header><h2>Merkbild</h2><span class="meta">${MERK.ort(topic)}</span></header>
+                    <div class="seg" role="group" aria-label="Merkbild üben">${Object.entries(MERK_MODES).map(([mode, [name]]) => `<button aria-pressed="${merk.mode === mode}" onclick="setMerkMode('${mode}')">${name}</button>`).join('')}</div>
+                    <div class="scene" data-licht="${scene.licht}">
+                        ${MERK.scenery(scene.welt, scene.licht)}
+                        <div class="places">${column('pro', 'Dafür')}<div class="landmark">${MERK.bild(scene.bild)}</div>${column('contra', 'Dagegen')}</div>
+                    </div>
+                    <div id="merk-detail" aria-live="polite">${merkDetail(places)}</div>
+                </section>`;
+        }
+
+        function setMerkMode(mode) {
+            merk = { ...merk, mode, open: null, known: {} };
+            stopBlockAudio();
+            renderActiveTopic();
+            document.querySelector('.merkbild .seg [aria-pressed=true]')?.focus({ preventScroll: true });
+        }
+
+        // Only the places and the text below change, so the scene keeps moving.
+        function updateMerk() {
+            const places = merkPlaces(TEMPLATE_DATA[activeIdx]);
+            places.forEach(p => {
+                const btn = document.querySelector(`[data-place="${p.key}"]`);
+                btn.setAttribute('aria-pressed', merk.open === p.key);
+                btn.innerHTML = placeInner(p);
+            });
+            document.getElementById('merk-detail').innerHTML = merkDetail(places);
+        }
+
+        function openPlace(key) {
+            stopBlockAudio();
+            merk.open = merk.open === key ? null : key;
+            updateMerk();
+            document.getElementById('merk-detail').scrollIntoView({ block: 'nearest' });
+        }
+
+        function judgePlace(knew) {
+            const key = merk.open;
+            merk.known[key] = knew;
+            merk.open = null;
+            stopBlockAudio();
+            updateMerk();
+            document.querySelector(`[data-place="${key}"]`)?.focus({ preventScroll: true });
+        }
+
         function dialogBlock(topic) {
+            const spoken = (topic.dialog || []).map((chat, i) => getSavedText(topic.id, `dialog_de_${i}`, chat.de, false));
+            const byTurn = spoken.map(() => []);
+            merkPlaces(topic).forEach(p => { if (p.picture) byTurn[MERK.turnOf(p.text, spoken)]?.push(p); });
             const turns = (topic.dialog || []).map((chat, i) => {
                 const key = `dialog_de_${i}`;
                 const text = getSavedText(topic.id, key, chat.de, false);
@@ -1926,6 +2017,7 @@ function applySelectionFormat(type, value) {
                 return `
                     <div class="bubble${isA ? '' : ' right'}">
                         <header><span class="who">${isA ? 'A' : 'B'} · ${chat.schritt ? `${i + 1}. ${chat.schritt}` : `Phase ${chat.phase || i + 1}`}</span>${actions(key, text)}</header>
+                        ${byTurn[i].length ? `<div class="turn-pics">${byTurn[i].map(p => `<span class="turn-pic ${p.side}">${MERK.bild(p.picture[0])}<span lang="de">${esc(p.picture[1])}</span></span>`).join('')}</div>` : ''}
                         ${textField(topic.id, key, text)}
                         ${isEditMode ? `<div class="edit-row"><button class="btn" onclick="openBlockEditor('dialog', true, ${i}, 'de')">${UI.icon('pencil')}Mit Übersetzung bearbeiten</button></div>` : ''}
                         ${translationBox(key)}
@@ -2602,7 +2694,11 @@ function applySelectionFormat(type, value) {
         }
 
         function templateView(topic) {
-            return textBlock(topic, 'Einleitung', 'einleitung_de')
+            if (merk.id !== topic.id) merk = { id: topic.id, mode: 'sehen', open: null, known: {} };
+            // While recalling, the page shows nothing that gives the answer away.
+            if (merk.mode !== 'sehen' && !isEditMode) return merkBlock(topic);
+            merk.mode = 'sehen';
+            return merkBlock(topic) + textBlock(topic, 'Einleitung', 'einleitung_de')
                 + `<div class="sides">${argumentBlock(topic, 'pro')}${argumentBlock(topic, 'contra')}</div>`
                 + textBlock(topic, 'Persönliche Erfahrung', 'pers_erfahrung_de')
                 + dialogBlock(topic)
@@ -2639,6 +2735,7 @@ function applySelectionFormat(type, value) {
             step('prev-topic', activeIdx - 1, 'chevron-left', true);
             step('next-topic', activeIdx + 1, 'chevron-right', false);
 
+            document.body.dataset.welt = MERK.welt(topic);
             shownTexts = {};
             const view = activeTab === 'wortschatz' ? vocabView : activeTab === 'diskussion' ? textView : templateView;
             document.getElementById('active-topic-container').innerHTML = view(topic);

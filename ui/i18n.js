@@ -446,6 +446,31 @@ const TEXTS = [
   ['Gerade sind zu viele Anfragen unterwegs. Versuch es in einer Minute noch einmal.', 'Too many requests right now. Try again in a minute.', 'هناك طلبات كثيرة حاليًا. حاول مجددًا بعد دقيقة.'],
   ['Du hast noch nichts gesagt.', 'You have not said anything yet.', 'لم تقل شيئًا بعد.'],
   ['Das Gespräch ist zu lang.', 'The conversation is too long.', 'المحادثة طويلة جدًا.'],
+
+  // Memory picture
+  ['Merkbild', 'Memory picture', 'صورة للحفظ'],
+  ['Merkbild üben', 'Practise the memory picture', 'التدرّب على صورة الحفظ'],
+  ['Ansehen', 'Look', 'مشاهدة'],
+  ['Nur Bilder', 'Pictures only', 'الصور فقط'],
+  ['Auswendig', 'From memory', 'من الذاكرة'],
+  ['Tippe auf ein Bild, um das Argument zu lesen und zu hören.', 'Tap a picture to read and hear the argument.', 'اضغط على صورة لقراءة الحجة والاستماع إليها.'],
+  ['Sag zu jedem Bild das Argument laut. Tippe dann darauf und vergleiche.', 'Say the argument for each picture out loud. Then tap it and compare.', 'قل الحجة الخاصة بكل صورة بصوت عالٍ، ثم اضغط عليها وقارن.'],
+  ['Welches Bild war hier, und wie heißt das Argument? Tippe dann auf den Platz und vergleiche.', 'Which picture was here, and what is the argument? Then tap the place and compare.', 'أي صورة كانت هنا، وما هي الحجة؟ ثم اضغط على المكان وقارن.'],
+  ['Dafür {n}', 'For {1}', 'مع {1}'],
+  ['Dagegen {n}', 'Against {1}', 'ضد {1}'],
+  ['Gewusst', 'Knew it', 'عرفتها'],
+  ['Noch nicht', 'Not yet', 'ليس بعد'],
+  ['Noch einmal', 'Again', 'مرة أخرى'],
+  ['{n} von {n} gewusst', '{1} of {2} known', 'عرفت {1} من {2}'],
+  ['Strand', 'Beach', 'الشاطئ'],
+  ['Großstadt', 'Big city', 'المدينة الكبيرة'],
+  ['Berge', 'Mountains', 'الجبال'],
+  ['Dorf', 'Village', 'القرية'],
+  ['Weltall', 'Outer space', 'الفضاء'],
+  ['{} am Morgen', '{1} in the morning', '{1} صباحًا'],
+  ['{} am Mittag', '{1} at noon', '{1} ظهرًا'],
+  ['{} am Abend', '{1} in the evening', '{1} مساءً'],
+  ['{} in der Nacht', '{1} at night', '{1} ليلًا'],
 ];
 
 {

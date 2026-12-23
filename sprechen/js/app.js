@@ -1,4 +1,4 @@
-import { h, icon, mmss } from './dom.js';
+import { h, icon, bild, mmss } from './dom.js';
 import * as store from './store.js';
 import * as speech from './speech.js';
 import { script, askAI, aiAvailable } from './partner.js';
@@ -88,7 +88,7 @@ function setup(what, wunsch) {
   let partner = ki && store.get('code') ? 'ki' : 'skript';
   let aufgabe = null;
   let haltung = 'pro';
-  const radio = (name, value, label, note, checked, onchange, disabled) => h('label.option', h('input', { type: 'radio', name, value, checked, disabled, onchange }), h('span', h('strong', label), note && h('span', note)));
+  const radio = (name, value, label, note, checked, onchange, disabled, picture) => h('label.option', h('input', { type: 'radio', name, value, checked, disabled, onchange }), picture, h('span', h('strong', label), note && h('span', note)));
 
   const picker = h('div');
   const renderPicker = (filter = '') => {
@@ -96,7 +96,7 @@ function setup(what, wunsch) {
     const list = data[teil].filter((t) => t.titel.toLowerCase().includes(filter.toLowerCase()));
     picker.replaceChildren(h('div.rows', { role: 'radiogroup', 'aria-label': 'Thema' },
       teil !== 1 && !filter && radio('aufgabe', '', 'Zufällig', 'Wie in der Prüfung: Du weißt vorher nicht, was kommt.', aufgabe === null, () => { aufgabe = null; }),
-      list.map((t) => radio('aufgabe', t.id, t.titel, geuebt.includes(`${teil}:${t.id}`) ? 'Schon geübt' : null, aufgabe === t.id, () => { aufgabe = t.id; })),
+      list.map((t) => radio('aufgabe', t.id, t.titel, geuebt.includes(`${teil}:${t.id}`) ? 'Schon geübt' : null, aufgabe === t.id, () => { aufgabe = t.id; }, false, teil === 2 && landmark(t))),
       !list.length && h('p.option.meta', 'Kein Thema gefunden.')));
   };
   if (!exam) {
@@ -129,11 +129,13 @@ function setup(what, wunsch) {
 }
 
 // ---------- Task sheet ----------
+// The picture and colour a Teil 2 topic has in the main app
+const landmark = (t) => MERK.data[t.id] && h('span.tile', { 'data-welt': MERK.welt(t) }, bild(MERK.data[t.id].bild));
 function sheet(teil, { withText = true } = {}) {
   const t = taskOf(teil);
   if (teil === 1) return h('div.panel.task', { lang: 'de' }, h('h3', t.titel), h('ul', t.leitfragen.map((f) => h('li', f))));
   if (teil === 3) return h('div.panel.task', { lang: 'de' }, h('h3', t.titel), h('p', t.situation), h('ul', t.punkte.map((p) => h('li', p))));
-  return h('div.panel.task', { lang: 'de' }, h('h3', t.titel), withText && t.text.split(/\n+/).map((p) => h('p', p)), t.hinweis && h('p.meta', t.hinweis),
+  return h('div.panel.task', { lang: 'de' }, h('div.task-head', landmark(t), h('h3', t.titel)), withText && t.text.split(/\n+/).map((p) => h('p', p)), t.hinweis && h('p.meta', t.hinweis),
     S.partner !== 'freund' && h('p.role', { lang: UI.lang }, `Deine Position: eher ${S.haltung === 'pro' ? 'dafür' : 'dagegen'}`));
 }
 
@@ -400,8 +402,9 @@ const checklist = (teil) => h('fieldset.check', h('legend', S.partner === 'freun
 
 function examples() {
   const t = taskOf(2);
+  const list = (side) => h('ul.pics', { lang: 'de' }, t[side].map((x, i) => h('li', MERK.data[t.id] && bild(MERK.data[t.id][side][i][0]), h('span', x))));
   return h('details.aid', h('summary', 'Argumente und Beispieldialog'),
-    h('h4', 'Dafür'), h('ul', { lang: 'de' }, t.pro.map((x) => h('li', x))), h('h4', 'Dagegen'), h('ul', { lang: 'de' }, t.contra.map((x) => h('li', x))),
+    h('h4', 'Dafür'), list('pro'), h('h4', 'Dagegen'), list('contra'),
     h('h4', 'Mögliche Lösung'), h('p', { lang: 'de' }, t.schluss), h('h4', 'Beispieldialog'),
     t.dialog.map((d, i) => h(d.rolle === 'A' ? 'div.bubble' : 'div.bubble.right', h('span.who', `${d.rolle} · ${i + 1}. ${d.schritt}`), h('p', { lang: 'de' }, d.de))));
 }
@@ -460,7 +463,8 @@ function route() {
 UI.nav('sprechen', '../');
 try {
   const load = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.json(); });
-  const [t1, t3, redemittel, diskussionen, vorlagen] = await Promise.all(['data/teil1.json', 'data/teil3.json', 'data/redemittel.json', '../diskussionen.json', '../template.json'].map(load));
+  const [t1, t3, redemittel, diskussionen, vorlagen, bilder] = await Promise.all(['data/teil1.json', 'data/teil3.json', 'data/redemittel.json', '../diskussionen.json', '../template.json', '../merkbilder.json'].map(load));
+  MERK.data = bilder;
   Object.assign(data, { 1: t1, 2: teil2(diskussionen, vorlagen), 3: t3, redemittel });
   addEventListener('hashchange', route);
   route();

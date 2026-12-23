@@ -218,3 +218,21 @@ body:not([data-view=topic]) #edit-bar .format, body[data-sub=wortschatz] #edit-b
   body[data-view=topic] .back { visibility: hidden; }
   #topic-view { width: 100%; max-width: 56rem; }
 }
+
+/* ---------- memory picture ---------- */
+.merkbild { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); padding-top: .5rem; }
+.merkbild > header .meta { flex: none; }
+.merk-open { display: flex; align-items: center; gap: .75rem; justify-content: space-between; min-height: 3.5rem; }
+.merk-open.pro, .merk-open.contra { padding-inline-start: .875rem; border-inline-start: 4px solid var(--pro); font-size: 1.0625rem; }
+.merk-open.contra { border-color: var(--contra); }
+.merk-check { display: flex; gap: .625rem; margin-top: .75rem; }
+.merk-check .btn { flex: 1; min-height: 48px; }
+#merk-detail { min-height: 3.5rem; scroll-margin-bottom: calc(var(--tabbar) + 1rem); }
+#merk-detail > .meta { padding-top: .25rem; }
+.arg > .pic { width: 2rem; height: 2rem; margin-top: .3rem; }
+.turn-pics { display: flex; flex-wrap: wrap; gap: .375rem; margin: 0 0 .5rem; }
+.turn-pic { display: inline-flex; align-items: center; gap: .375rem; padding: .15rem .625rem .15rem .3rem; border: 1px solid var(--pro); border-radius: 1rem; background: var(--surface); font-size: .8125rem; font-weight: 550; }
+.turn-pic.contra { border-color: var(--contra); }
+.turn-pic .pic { width: 1.4rem; height: 1.4rem; }
+.world { color: var(--ink); } .world b { font-weight: 600; }
+.label .world { font-weight: 450; }
