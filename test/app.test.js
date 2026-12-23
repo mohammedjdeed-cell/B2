@@ -14,21 +14,35 @@ test('content is complete', () => {
   assert.equal(t2.length, 52);
   for (const t of t2) {
     assert.ok(t.text.length > 500, `text ${t.id}`);
-    assert.ok(t.pro.length >= 2 && t.contra.length >= 2);
+    assert.ok(t.pro.length >= 3 && t.contra.length >= 3);
   }
   for (const t of vorlagen) assert.equal(t.title_de, disk.find((d) => d.id === t.id).title);
   for (const t of t3) assert.equal(t.partner.length, 6, t.id);
   for (const list of [t1, t2, t3]) assert.equal(new Set(list.map((t) => t.id)).size, list.length);
 });
 
-test('every model dialogue follows the seven steps', () => {
+test('every topic follows the same structure', () => {
   const schritte = t2[0].dialog.map((d) => d.schritt);
-  assert.equal(new Set(schritte).size, 7);
+  assert.equal(new Set(schritte).size, 5);
   for (const t of t2) {
     assert.deepEqual(t.dialog.map((d) => d.schritt), schritte, t.titel);
-    assert.equal(t.dialog.map((d) => d.rolle).join(''), 'ABABABA');
-    const words = t.dialog.map((d) => d.de).join(' ').split(/\s+/).length;
-    assert.ok(words > 180 && words < 260, `${t.titel}: ${words}`);
+    assert.equal(t.dialog.map((d) => d.rolle).join(''), 'ABABA');
+    const [thema, pro, beides, erfahrung, fazit] = t.dialog.map((d) => d.de);
+    assert.match(thema, /wird heutzutage viel diskutiert[\s\S]*Der Autor zeigt verschiedene Facetten[\s\S]*Was meinst du dazu\?/, t.titel);
+    assert.match(pro, /Ein entscheidender Pluspunkt ist, dass [\s\S]*Wir sollten auch nicht vergessen, dass /, t.titel);
+    assert.match(beides, /Ein großer Pluspunkt ist, dass [\s\S]*Kehrseite nicht übersehen: [\s\S]*Nachteil/, t.titel);
+    assert.match(erfahrung, /Nachteil[\s\S]*(eigener Erfahrung|Erfahrung(en)? betrifft)/, t.titel);
+    assert.match(fazit, /Abschließend lässt sich sagen[\s\S]*nämlich dass /, t.titel);
+  }
+});
+
+test('no placeholder or typing slip is left in the contents', () => {
+  for (const v of vorlagen) {
+    const texte = [v.einleitung_de, v.pers_erfahrung_de, v.schluss_de, ...v.pro_de, ...v.contra_de, ...v.dialog.map((d) => d.de)];
+    for (const x of texte) {
+      assert.doesNotMatch(x, /Neues (Pro|Kontra)-Argument| [,.?!]|\.\.|,,|\s\s|[a-zäöüß][,.:][A-Za-zÄÖÜäöü]{3}|dass [A-ZÄÖÜ]\w+ alle/, x);
+      assert.match(x, /[.?!“]$/, x);
+    }
   }
 });
 
@@ -38,6 +52,7 @@ test('every script line is usable and Teil 2 takes the opposite side', () => {
   for (const t of t2) {
     const lines = script(2, t, 'pro').join(' ');
     assert.ok(lines.includes(t.contra[0]) && !lines.includes(t.pro[0]), t.titel);
+    assert.doesNotMatch(lines, /[.?!] dass /, t.titel);
     assert.ok(script(2, t, 'contra').join(' ').includes(t.pro[0]));
   }
 });
