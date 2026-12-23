@@ -28,7 +28,7 @@
         </div>
         <div id="plan" class="panel plan"></div>
         <div class="finder">
-            <div class="search"><span data-icon="search"></span><input type="search" id="search-bar" class="input" placeholder="Thema oder Nummer suchen" aria-label="Thema oder Nummer suchen" autocomplete="off"></div>
+            <div class="search"><span data-icon="search"></span><input type="search" id="search-bar" name="thema-suche" class="input" placeholder="Thema oder Nummer suchen" aria-label="Thema oder Nummer suchen" autocomplete="off"></div>
             <div class="seg" role="group" aria-label="Lernstand">
                 <button id="filter-all-btn" onclick="setFilter('all')" aria-pressed="true">Alle</button>
                 <button id="filter-offen-btn" onclick="setFilter('offen')" aria-pressed="false">Offen</button>
@@ -195,18 +195,19 @@
                 <button id="tab-login-btn" onclick="switchAuthTab('login')">Anmelden</button>
                 <button id="tab-register-btn" onclick="switchAuthTab('register')">Registrieren</button>
             </div>
-            <div id="form-login" class="set" style="padding:0">
-                <label class="field">E-Mail-Adresse<input type="email" id="auth-login-email" class="input" autocomplete="email"></label>
-                <label class="field">Passwort<input type="password" id="auth-login-pwd" class="input" autocomplete="current-password"></label>
+            <!-- openProfileSettings() turns these into password fields. If the page has one from the start, browsers put the saved email into the topic search. -->
+            <form id="form-login" class="set" onsubmit="return false" style="padding:0">
+                <label class="field">E-Mail-Adresse<input type="email" id="auth-login-email" class="input" autocomplete="username"></label>
+                <label class="field">Passwort<input type="text" data-password id="auth-login-pwd" class="input" autocomplete="current-password"></label>
                 <button id="btn-login-submit" class="btn primary big">Anmelden</button>
-            </div>
-            <div id="form-register" class="set hidden" style="padding:0">
+            </form>
+            <form id="form-register" class="set hidden" onsubmit="return false" style="padding:0">
                 <label class="field">Benutzername<input type="text" id="auth-reg-name" class="input" autocomplete="nickname"></label>
                 <label class="field">E-Mail-Adresse<input type="email" id="auth-reg-email" class="input" autocomplete="email"></label>
-                <label class="field">Passwort (mindestens 6 Zeichen)<input type="password" id="auth-reg-pwd" class="input" autocomplete="new-password"></label>
-                <label class="field">Passwort bestätigen<input type="password" id="auth-reg-pwd-confirm" class="input" autocomplete="new-password"></label>
+                <label class="field">Passwort (mindestens 6 Zeichen)<input type="text" data-password id="auth-reg-pwd" class="input" autocomplete="new-password"></label>
+                <label class="field">Passwort bestätigen<input type="text" data-password id="auth-reg-pwd-confirm" class="input" autocomplete="new-password"></label>
                 <button id="btn-reg-submit" class="btn primary big">Konto erstellen</button>
-            </div>
+            </form>
         </div>
         <div id="modal-auth-logged-in" class="set hidden" style="padding:0">
             <div class="who-am-i"><span class="tile" id="profile-avatar-letter">?</span><div><b id="profile-display-name"></b><p class="meta" id="profile-display-email"></p></div></div>
@@ -1046,6 +1047,7 @@
 
         /* Profile & Auth Management */
         function openProfileSettings() {
+            document.querySelectorAll('[data-password]').forEach(field => { field.type = 'password'; });
             document.getElementById('profile-settings-modal').classList.remove('hidden');
             updateProfileUI();
         }
