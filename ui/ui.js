@@ -105,7 +105,10 @@ const ICONS = {
 };
 
 const UI = {
-  icon: (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ''}</svg>`,
+  lang: 'de', // of the interface: de, en or ar. Texts are in i18n.js.
+
+  // Arrows and chevrons that point along the reading direction are mirrored in Arabic.
+  icon: (name, cls = '') => `<svg class="i ${cls}${/-(left|right)$/.test(name) ? ' way' : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] ?? ''}</svg>`,
 
   TABS: [
     { id: 'themen', name: 'Themen', icon: 'book-open', href: '#themen' },
@@ -122,10 +125,19 @@ const UI = {
       <div class="tabs">${this.TABS.map((t) => `<a href="${base}${t.href}"${t.id === active ? ' aria-current="page"' : ''}>${this.icon(t.icon)}<span>${t.name}</span></a>`).join('')}</div>`;
   },
 
+  setLang(lang) {
+    try { localStorage.setItem('b2_ui_lang', lang); } catch { return; }
+    location.reload();
+  },
+
   read(key, fallback) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } },
 
   applyDisplay() {
     const root = document.documentElement;
+    const lang = this.read('b2_ui_lang', 'de');
+    this.lang = ['en', 'ar'].includes(lang) ? lang : 'de';
+    root.lang = this.lang;
+    root.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
     const theme = this.read('b2_theme_setting', 'system');
     const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
     root.dataset.theme = dark ? 'dark' : 'light';
